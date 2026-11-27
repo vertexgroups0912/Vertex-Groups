@@ -1,0 +1,436 @@
+/* Vertex Groups — Original Motion Specs + Enhanced Customer Experience Animations */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Top Scroll Progress Indicator */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 100%;
+  background: linear-gradient(90deg, #1769aa 0%, #4fa3e3 70%, #3ea0f0 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 65;
+  pointer-events: none;
+  transition: transform 0.08s linear;
+}
+
+header[data-testid="main-navbar"] {
+  transition: box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+header[data-testid="main-navbar"].is-scrolled {
+  box-shadow: 0 10px 30px -12px rgba(16, 43, 70, 0.14);
+  background-color: rgba(255, 255, 255, 0.97);
+}
+
+/* Kinetic Masked Hero Reveal (matching vertexgroups.co.in) */
+@keyframes heroLineIn {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes heroFadeRight {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageHeroIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFadeOnly {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes heroScaleX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes laserScan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(120vh);
+    opacity: 0;
+  }
+}
+
+@keyframes lightboxIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightboxImgIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes waPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.hero-eyebrow-anim {
+  opacity: 0;
+  animation: heroFadeRight 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+
+.hero-line-anim {
+  transform: translateY(110%);
+  animation: heroLineIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--line-delay, 0.35s) forwards;
+}
+
+.hero-sub-anim {
+  opacity: 0;
+  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.15s forwards;
+}
+
+.hero-cta-anim {
+  opacity: 0;
+  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.35s forwards;
+}
+
+.hero-badges-anim {
+  opacity: 0;
+  animation: heroFadeOnly 0.8s ease 1.6s forwards;
+}
+
+.hero-bar-anim {
+  transform: scaleX(0);
+  animation: heroScaleX 1.2s cubic-bezier(0.16, 1, 0.3, 1) 1.9s forwards;
+}
+
+.page-hero-anim {
+  opacity: 0;
+  animation: pageHeroIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tab-panel-anim {
+  animation: tabFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.page-route-anim {
+  animation: heroFadeOnly 0.3s ease-out forwards;
+}
+
+/* Subtle industrial laser scan sweep in hero */
+.hero-laser-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(79, 163, 227, 0.65) 50%, transparent 100%);
+  box-shadow: 0 0 18px rgba(23, 105, 170, 0.6);
+  pointer-events: none;
+  animation: laserScan 7.5s cubic-bezier(0.4, 0, 0.2, 1) 0.8s infinite;
+}
+
+/* Staggered Scroll Reveals */
+.reveal-block {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) var(--reveal-delay, 0s),
+    transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) var(--reveal-delay, 0s);
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Interactive Raisin 10-Stage Flow Highlight */
+.flow-stage-card {
+  transition: border-color 0.35s ease, background-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+  cursor: pointer;
+}
+
+.flow-stage-card.is-flow-active {
+  border-color: #1769aa !important;
+  background-color: #eaf3fa !important;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -10px rgba(23, 105, 170, 0.35);
+}
+
+.flow-stage-card.is-flow-active .flow-stage-num {
+  background-color: #1769aa;
+  color: #ffffff;
+}
+
+@keyframes stageFlashRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(23, 105, 170, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(23, 105, 170, 0.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(23, 105, 170, 0);
+  }
+}
+
+.stage-flash {
+  border-color: #1769aa !important;
+  animation: stageFlashRing 1.4s ease-out;
+}
+
+/* Tactile CTA Button Sheen */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  left: 140%;
+}
+
+/* Editorial Marquee (exact 42s linear infinite with pause-on-hover) */
+@keyframes vertexMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vertexMarquee 42s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Lightbox Animations */
+.lightbox-overlay-anim {
+  animation: lightboxIn 0.22s ease-out forwards;
+}
+
+.lightbox-img-anim {
+  animation: lightboxImgIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Mobile Drawer Slide-In & Backdrop Fade */
+#mobile-drawer {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0.3s ease;
+}
+
+#mobile-drawer.is-open {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+#mobile-drawer-backdrop {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+#mobile-drawer.is-open #mobile-drawer-backdrop {
+  opacity: 1;
+}
+
+#mobile-drawer-panel {
+  transform: translateX(100%);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#mobile-drawer.is-open #mobile-drawer-panel {
+  transform: translateX(0%);
+}
+
+/* WhatsApp Pulse & Back-to-Top Floating Button */
+.wa-float-btn {
+  position: relative;
+}
+
+.wa-float-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #128c4a;
+  z-index: -1;
+  animation: waPulseRing 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.back-to-top-btn {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Toast notifications */
+#toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.vertex-toast {
+  pointer-events: auto;
+  min-width: 260px;
+  max-width: 380px;
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid;
+  box-shadow: 0 10px 25px rgba(10, 19, 28, 0.18);
+  animation: heroFadeUp 0.25s ease-out forwards;
+}
+
+.vertex-toast-success {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+
+.vertex-toast-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.vertex-toast-info {
+  background: #eaf3fa;
+  color: #102b46;
+  border-color: #93c5fd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-eyebrow-anim,
+  .hero-line-anim,
+  .hero-sub-anim,
+  .hero-cta-anim,
+  .hero-badges-anim,
+  .hero-bar-anim,
+  .page-hero-anim,
+  .tab-panel-anim,
+  .page-route-anim,
+  .reveal-block,
+  .lightbox-overlay-anim,
+  .lightbox-img-anim {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-laser-sweep,
+  .marquee-track,
+  .wa-float-btn::before {
+    animation: none !important;
+  }
+}
