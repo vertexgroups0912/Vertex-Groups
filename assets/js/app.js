@@ -2,6 +2,28 @@
 (() => {
   const D = window.VERTEX_DATA;
   const I = window.VERTEX_ICONS;
+  const IS_FILE = window.location.protocol === "file:";
+  const ROOT_URL = new URL(window.__VG_BASE__ || "./", window.location.href).href;
+  const ROOT_PATH = new URL(ROOT_URL).pathname.replace(/\/+$/, "");
+
+  function assetUrl(p) {
+    if (!p) return "";
+    if (/^(https?:|data:|blob:|file:|\/)/i.test(p)) return p;
+    return new URL(p, ROOT_URL).href;
+  }
+
+  Object.keys(D.images || {}).forEach((k) => { D.images[k] = assetUrl(D.images[k]); });
+  (D.brochures || []).forEach((b) => { b.url = assetUrl(b.url); });
+  (D.divisions || []).forEach((d) => { d.image = assetUrl(d.image); });
+  (D.fabServices || []).forEach((s) => { s.image = assetUrl(s.image); });
+  (D.infraGallery || []).forEach((g) => { g.image = assetUrl(g.image); });
+  (D.products || []).forEach((p) => {
+    p.image = assetUrl(p.image);
+    if (Array.isArray(p.gallery)) p.gallery = p.gallery.map(assetUrl);
+  });
+  (D.projects || []).forEach((p) => {
+    if (Array.isArray(p.images)) p.images = p.images.map(assetUrl);
+  });
 
   const STORAGE_KEYS = {
     products: "vg_products_v1",
@@ -28,9 +50,24 @@
     }
   }
 
+  function normalizeProductAssets(list) {
+    return list.map((p) => ({
+      ...p,
+      image: assetUrl(p.image),
+      gallery: Array.isArray(p.gallery) ? p.gallery.map(assetUrl) : p.gallery
+    }));
+  }
+
+  function normalizeProjectAssets(list) {
+    return list.map((p) => ({
+      ...p,
+      images: Array.isArray(p.images) ? p.images.map(assetUrl) : p.images
+    }));
+  }
+
   function getProducts() {
     const saved = safeJsonParse(localStorage.getItem(STORAGE_KEYS.products), null);
-    return Array.isArray(saved) && saved.length ? saved : D.products;
+    return Array.isArray(saved) && saved.length ? normalizeProductAssets(saved) : D.products;
   }
 
   function saveProducts(list) {
@@ -39,7 +76,7 @@
 
   function getProjects() {
     const saved = safeJsonParse(localStorage.getItem(STORAGE_KEYS.projects), null);
-    return Array.isArray(saved) && saved.length ? saved : D.projects;
+    return Array.isArray(saved) && saved.length ? normalizeProjectAssets(saved) : D.projects;
   }
 
   function saveProjects(list) {
@@ -157,8 +194,19 @@
     if (e.key === "ArrowRight") lightbox.next();
   });
 
-  // Route parsing (#/path?query)
+  // Route parsing: clean URLs on HTTP/HTTPS, hash routing on file://
   function parseRoute() {
+    if (!IS_FILE && (!window.location.hash || !window.location.hash.startsWith("#/"))) {
+      let pathPart = window.location.pathname || "/";
+      if (ROOT_PATH && pathPart.startsWith(ROOT_PATH)) {
+        pathPart = pathPart.slice(ROOT_PATH.length) || "/";
+      }
+      pathPart = pathPart.replace(/\/index\.html$/i, "/");
+      if (!pathPart.startsWith("/")) pathPart = "/" + pathPart;
+      const pathname = pathPart === "/" ? "/" : pathPart.replace(/\/+$/, "");
+      const params = new URLSearchParams(window.location.search || "");
+      return { pathname, params };
+    }
     let raw = window.location.hash || "#/";
     if (raw.startsWith("#")) raw = raw.slice(1);
     if (!raw.startsWith("/")) raw = "/" + raw;
@@ -169,13 +217,39 @@
   }
 
   function navigate(to) {
-    const normalized = to.startsWith("#") ? to : "#" + (to.startsWith("/") ? to : "/" + to);
+    const clean = to.startsWith("#") ? to.slice(1) : to;
+    const withSlash = clean.startsWith("/") ? clean : "/" + clean;
+    if (!IS_FILE) {
+      const [pathPart, queryPart = ""] = withSlash.split("?");
+      const rel = pathPart === "/" ? "" : pathPart.replace(/^\/+/, "") + "/";
+      const targetUrl = new URL(rel + (queryPart ? "?" + queryPart : ""), ROOT_URL).href;
+      if (window.location.href === targetUrl) {
+        renderApp();
+      } else {
+        window.history.pushState({}, "", targetUrl);
+        renderApp();
+      }
+      return;
+    }
+    const normalized = "#" + withSlash;
     if (window.location.hash === normalized) {
       renderApp();
     } else {
       window.location.hash = normalized;
     }
   }
+
+  // Global SPA link click handler for clean URLs on HTTP/HTTPS
+  document.addEventListener("click", (e) => {
+    if (IS_FILE || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest("a[href]");
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    if (href.startsWith("#/")) {
+      e.preventDefault();
+      navigate(href.slice(1));
+    }
+  });
 
   // SEO Head updater
   function setSeo({ title, description, canonical, jsonLd }) {
@@ -194,9 +268,9 @@
       setMeta("property", "og:description", description);
     }
     setMeta("property", "og:title", title || "Vertex Groups");
-    setMeta("property", "og:url", canonical || "https://vertexgroup.co.in/");
+    setMeta("property", "og:url", canonical || "https://vertexgroups.co.in/");
     const canon = document.head.querySelector('link[rel="canonical"]');
-    if (canon) canon.setAttribute("href", canonical || "https://vertexgroup.co.in/");
+    if (canon) canon.setAttribute("href", canonical || "https://vertexgroups.co.in/");
     const oldLd = document.getElementById("page-jsonld");
     if (oldLd) oldLd.remove();
     if (jsonLd) {
@@ -241,11 +315,10 @@
     return `<section class="relative overflow-hidden bg-obsidian bp-grid-dark" data-testid="page-hero">
       ${image ? `
         <div class="absolute inset-0">
-          <img src="${esc(image)}" alt="" class="h-full w-full object-cover opacity-25" />
+          <img src="${esc(image)}" alt="" decoding="async" class="h-full w-full object-cover opacity-25" />
           <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/85 to-obsidian/40"></div>
         </div>
       ` : ""}
-      <div class="hero-laser-sweep" aria-hidden="true"></div>
       <div class="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
         <div class="page-hero-anim">
           ${eyebrowText ? eyebrow(eyebrowText, true) : ""}
@@ -260,7 +333,7 @@
 
   function ctaSection() {
     return `<section class="relative bg-navy bp-grid-dark overflow-hidden" data-testid="cta-section">
-      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-royal/20 blur-3xl"></div>
+      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-royal/20 blur-3xl pointer-events-none"></div>
       <div class="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div class="flex flex-col lg:flex-row lg:items-center gap-8 justify-between">
           <div class="max-w-2xl reveal-block">
@@ -268,8 +341,8 @@
             <h2 class="mt-3 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">Have an engineering drawing or a plant requirement?</h2>
             <p class="mt-3 text-sm sm:text-base text-silver leading-relaxed">Share your CAD / DXF drawing, layout or project brief — our engineering team will review it and respond with a technical estimate.</p>
           </div>
-          <div class="flex flex-wrap gap-3 shrink-0 reveal-block">
-            <a href="#/contact?type=quote" data-testid="cta-request-quote-btn" class="inline-flex items-center gap-2 bg-white text-navy font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-7 py-4 hover:bg-lightblue transition-colors">
+          <div class="flex flex-wrap gap-3 shrink-0 reveal-block" style="--reveal-delay: 0.15s">
+            <a href="#/contact?type=quote" data-testid="cta-request-quote-btn" class="btn-sheen inline-flex items-center gap-2 bg-white text-navy font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-7 py-4 hover:bg-lightblue transition-colors">
               ${I.svg("file-text", 15)} Request a Quote
             </a>
             <a href="#/products" data-testid="cta-explore-machinery-btn" class="inline-flex items-center gap-2 border border-white/30 text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-7 py-4 hover:border-white hover:bg-white/5 transition-colors">
@@ -285,7 +358,7 @@
     const specs = (p.specs || []).filter((s) => s.value && s.value !== "Available on request").slice(0, 3);
     return `<a href="#/products/${esc(p.slug)}" data-testid="product-card-${esc(p.slug)}" class="group relative block border overflow-hidden transition-all duration-300 ${dark ? "bg-white/[0.03] border-white/10 hover:border-royal" : "bg-white border-steel hover:border-royal hover:shadow-lg hover:shadow-navy/5"}">
       <div class="relative aspect-[4/3] overflow-hidden ${dark ? "bg-white/[0.04]" : "bg-lightblue"}">
-        <img src="${esc(p.image)}" alt="${esc(p.name)} — Vertex Groups ${esc(p.category)}" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]" />
+        <img src="${esc(p.image)}" alt="${esc(p.name)} — Vertex Groups ${esc(p.category)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]" />
         ${p.legacy ? `<span class="absolute top-3 left-3 bg-obsidian/85 text-silver font-mono text-[9px] uppercase tracking-[0.18em] px-2.5 py-1" data-testid="product-legacy-badge-${esc(p.slug)}">Legacy &middot; Technotech Engineers</span>` : ""}
         <span class="absolute bottom-3 left-3 font-mono text-[9px] uppercase tracking-[0.18em] px-2.5 py-1 ${dark ? "bg-royal/90 text-white" : "bg-navy text-white"}">${esc(p.category)}</span>
       </div>
@@ -340,27 +413,27 @@
   function renderNavbar(pathname) {
     const isActive = (to) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
     return `<div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div>
-    <header class="sticky top-0 z-50 w-full bg-white/92 backdrop-blur-md border-b border-steel" data-testid="main-navbar" id="main-navbar">
-      <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 flex items-center justify-between h-[72px]">
-        <a href="#/" class="flex items-center gap-3 group" data-testid="nav-logo-link">
-          <span class="transition-transform duration-300 group-hover:scale-105">${I.logo(40)}</span>
-          <span class="leading-none">
+    <header class="sticky top-0 z-50 w-full border-b border-steel" data-testid="main-navbar" id="main-navbar">
+      <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 h-[72px]">
+        <a href="#/" class="flex items-center gap-3 group shrink-0" data-testid="nav-logo-link">
+          <span class="transition-transform duration-300 group-hover:scale-105 shrink-0">${I.logo(40)}</span>
+          <span class="leading-none whitespace-nowrap">
             <span class="block font-display font-extrabold tracking-tight text-navy text-lg sm:text-xl">VERTEX <span class="text-royal">GROUPS</span></span>
-            <span class="block mt-1 font-mono text-[9px] tracking-[0.3em] text-slate-500 uppercase">Karad &middot; Precision Engineering</span>
+            <span class="block mt-1 font-mono text-[9px] tracking-[0.26em] text-slate-500 uppercase">Karad &middot; Precision Engineering</span>
           </span>
         </a>
-        <nav class="hidden xl:flex items-center gap-1" data-testid="nav-desktop-links">
+        <nav class="hidden xl:flex items-center gap-0.5" data-testid="nav-desktop-links">
           ${NAV_ITEMS.slice(0, 7).map((item) => `
-            <a href="#${item.to}" data-testid="nav-link-${item.label.toLowerCase().replace(/[^a-z]+/g, "-")}" class="relative px-3 py-2 text-[13px] font-medium transition-colors duration-200 ${isActive(item.to) ? "text-royal" : "text-navy/80 hover:text-navy"}">
+            <a href="#${item.to}" data-testid="nav-link-${item.label.toLowerCase().replace(/[^a-z]+/g, "-")}" class="relative px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${isActive(item.to) ? "text-royal" : "text-navy/80 hover:text-navy"}">
               ${esc(item.label)}
-              ${isActive(item.to) ? `<span class="absolute left-3 right-3 -bottom-[2px] h-[2px] bg-royal"></span>` : ""}
+              ${isActive(item.to) ? `<span class="absolute left-2.5 right-2.5 -bottom-[2px] h-[2px] bg-royal"></span>` : ""}
             </a>
           `).join("")}
         </nav>
-        <div class="hidden xl:flex items-center gap-3">
-          <a href="#/contact" data-testid="nav-link-contact-us" class="px-3 py-2 text-[13px] font-medium transition-colors ${isActive("/contact") ? "text-royal" : "text-navy/80 hover:text-navy"}">Contact Us</a>
-          <button type="button" id="nav-get-quote-btn" data-testid="nav-get-quote-btn" class="btn-sheen inline-flex items-center gap-2 bg-navy text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-5 py-3 border border-navy hover:bg-royal hover:border-royal transition-colors duration-200">
-            <span class="relative flex h-2 w-2">
+        <div class="hidden xl:flex items-center gap-3 shrink-0">
+          <a href="#/contact" data-testid="nav-link-contact-us" class="px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${isActive("/contact") ? "text-royal" : "text-navy/80 hover:text-navy"}">Contact Us</a>
+          <button type="button" id="nav-get-quote-btn" data-testid="nav-get-quote-btn" class="btn-sheen inline-flex items-center gap-2 bg-navy text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-5 py-3 whitespace-nowrap shrink-0 border border-navy hover:bg-royal hover:border-royal transition-colors duration-200">
+            <span class="relative flex h-2 w-2 shrink-0">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
             </span>
@@ -444,7 +517,7 @@
               </li>
               <li class="flex gap-2.5 items-center" data-testid="footer-phone">
                 ${I.svg("phone", 15, "text-royal shrink-0")}
-                <span>${esc(settings.contact_phone)} <span class="text-[10px] text-silver/60">(editable)</span></span>
+                <a href="tel:${esc(settings.contact_phone.replace(/\s+/g, ""))}" class="hover:text-white transition-colors">${esc(settings.contact_phone)}</a>
               </li>
               <li class="flex gap-2.5 items-center" data-testid="footer-email">
                 ${I.svg("mail", 15, "text-royal shrink-0")}
@@ -457,13 +530,13 @@
           </div>
         </div>
         <div class="mt-14 overflow-hidden select-none" aria-hidden="true">
-          <div class="font-display font-black tracking-tight leading-none text-white/[0.045] text-[18vw] lg:text-[11rem] whitespace-nowrap">VERTEX GROUPS</div>
+          <div class="footer-watermark font-display font-black text-white/[0.045] whitespace-nowrap">VERTEX GROUPS</div>
         </div>
-        <div class="mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <p class="font-mono text-[11px] text-silver/70 tracking-wide" data-testid="footer-copyright">&copy; ${year} Vertex Groups &middot; ${esc(D.domain)}</p>
-          <div class="flex items-center gap-5">
+        <div class="footer-bottom-bar mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <p class="font-mono text-[11px] text-silver/70 tracking-wide shrink-0" data-testid="footer-copyright">&copy; ${year} Vertex Groups &middot; ${esc(D.domain)}</p>
+          <div class="flex items-center gap-4">
             <p class="font-mono text-[11px] text-silver/70 tracking-wide">Food Processing Machinery | Industrial Fabrication | Laser Cutting | Customized Engineering Solutions</p>
-            <a href="#/admin/login" class="text-silver/50 hover:text-white transition-colors" data-testid="footer-admin-link" aria-label="Admin login">
+            <a href="#/admin/login" class="text-silver/50 hover:text-white transition-colors shrink-0" data-testid="footer-admin-link" aria-label="Admin login">
               ${I.svg("arrow-up-right", 14)}
             </a>
           </div>
@@ -485,11 +558,44 @@
 
   // ==================== PUBLIC PAGES ====================
 
+  function renderFaqSection() {
+    if (!Array.isArray(D.faqs) || !D.faqs.length) return "";
+    return `<section class="bg-white border-t border-steel" data-testid="faq-section">
+      <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+        ${sectionHeading({
+          eyebrowText: "SYS.REF // 08 · FREQUENTLY ASKED QUESTIONS",
+          title: "Common Questions About Our Machinery & Manufacturing.",
+          sub: "Key specifications, turnkey plant capabilities, fabrication tolerances, and enquiry details for Vertex Groups, Karad."
+        })}
+        <div class="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-4" data-testid="faq-list">
+          ${D.faqs.map((item, idx) => `
+            <details class="group border border-steel bg-white p-6 hover:border-royal transition-colors reveal-block" style="--reveal-delay: ${Math.min(0.05 * idx, 0.25).toFixed(2)}s" ${idx === 0 ? "open" : ""}>
+              <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-display font-bold text-base text-navy leading-snug">
+                <span>${esc(item.q)}</span>
+                <span class="font-mono text-xs text-royal shrink-0 mt-0.5">+</span>
+              </summary>
+              <p class="mt-3 text-sm text-slate-600 leading-relaxed">${esc(item.a)}</p>
+            </details>
+          `).join("")}
+        </div>
+      </div>
+    </section>`;
+  }
+
   function renderHome() {
     setSeo({
-      title: "Vertex Groups — Food Processing Machinery, Raisin Processing Plants & Industrial Fabrication | Karad",
-      description: "Vertex Groups, Karad — raisin processing plants, food processing machinery, industrial fabrication, fiber laser cutting, CNC bending and customized engineering solutions across India.",
-      canonical: "https://vertexgroup.co.in/"
+      title: "Vertex Groups — Raisin Processing Machinery, Food Processing Machine Manufacturer & Industrial Fabrication | Karad, Maharashtra",
+      description: "Vertex Groups (Vertex Group), Karad, Maharashtra — leading Indian manufacturing firm for turnkey raisin processing machinery, food processing machinery, mango/tomato/potato/jaggery plants, fiber laser cutting, CNC bending & SS/MS fabrication.",
+      canonical: "https://vertexgroups.co.in/",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: (D.faqs || []).map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a }
+        }))
+      }
     });
     const products = getProducts();
     const featured = products.filter((p) => p.featured).slice(0, 6);
@@ -510,11 +616,10 @@
     return `<div data-testid="home-page">
       <section class="relative min-h-[92vh] flex items-center bg-obsidian bp-grid-dark overflow-hidden" data-testid="hero-section">
         <div class="absolute inset-0" id="hero-parallax-bg">
-          <img src="${esc(D.images.heroLaser)}" alt="Fiber laser cutting machine processing sheet metal at Vertex Groups facility" class="h-full w-full object-cover opacity-40" />
+          <img src="${esc(D.images.heroLaser)}" alt="Fiber laser cutting machine processing sheet metal at Vertex Groups facility" fetchpriority="high" decoding="async" class="h-full w-full object-cover opacity-40" />
           <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/80 to-obsidian/30"></div>
           <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/60"></div>
         </div>
-        <div class="hero-laser-sweep" aria-hidden="true"></div>
         <div class="absolute right-6 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-3 z-10" aria-hidden="true">
           <span class="font-mono text-[10px] tracking-[0.3em] text-silver/60 rotate-90 origin-center whitespace-nowrap">17.2861&deg; N &mdash; 74.1842&deg; E &middot; KARAD</span>
         </div>
@@ -540,7 +645,7 @@
           </div>
           <div class="hero-badges-anim mt-14 grid grid-cols-2 sm:grid-cols-4 max-w-3xl border border-white/12 divide-x divide-white/12" data-testid="hero-badges">
             ${heroBadges.map(([k, v]) => `
-              <div class="px-4 py-4 bg-obsidian/40 backdrop-blur-sm">
+              <div class="px-4 py-4 bg-obsidian/70">
                 <div class="font-display font-extrabold text-white text-sm sm:text-base tracking-tight">${esc(k)}</div>
                 <div class="mt-1 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-silver/80">${esc(v)}</div>
               </div>
@@ -559,7 +664,7 @@
             <h2 class="mt-4 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-navy leading-tight">Engineering &amp; Manufacturing, Built Around Your Process.</h2>
             <div class="mt-5 rule-dash w-24"></div>
           </div>
-          <div class="lg:col-span-7 reveal-block">
+          <div class="lg:col-span-7 reveal-block" style="--reveal-delay: 0.1s">
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed">Vertex Groups is an Indian industrial engineering and manufacturing company based in Karad, Maharashtra. The group brings together industrial machinery manufacturing, food processing solutions, engineering fabrication, sheet metal processing and customized industrial manufacturing under one roof.</p>
             <p class="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">The company builds on the industrial machinery experience, capabilities and previous project portfolio of <span class="font-semibold text-navy">${esc(D.legacyBrand)}</span> — combining established food-processing machinery experience with expanding engineering, fabrication and sheet metal manufacturing capabilities.</p>
             <div class="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-px bg-steel border border-steel">
@@ -658,10 +763,10 @@
               View Projects &amp; Gallery ${I.svg("arrow-right", 15)}
             </a>
           </div>
-          <div class="lg:col-span-6 reveal-block">
+          <div class="lg:col-span-6 reveal-block" style="--reveal-delay: 0.15s">
             <div class="relative">
               <div class="clip-corner border border-white/15 overflow-hidden">
-                <img src="${esc(D.images.legacyBay)}" alt="Industrial machinery fabrication bay — engineering experience of Vertex Groups and Technotech Engineers legacy" loading="lazy" class="w-full aspect-[4/3] object-cover" />
+                <img src="${esc(D.images.legacyBay)}" alt="Industrial machinery fabrication bay — engineering experience of Vertex Groups and Technotech Engineers legacy" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover" />
               </div>
               <div class="absolute -bottom-5 -left-5 bg-royal text-white px-6 py-5 border border-royal" data-testid="legacy-badge">
                 <div class="font-display font-extrabold text-lg tracking-tight leading-tight">Technotech Engineers</div>
@@ -682,7 +787,7 @@
           <div class="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-px bg-steel border border-steel" data-testid="industries-grid">
             ${D.industries.map((ind, idx) => `
               <div class="group bg-white p-6 sm:p-8 text-center hover:bg-navy transition-colors duration-300 h-full reveal-block" style="--reveal-delay: ${(0.05 * idx).toFixed(2)}s" data-testid="industry-${esc(ind.icon)}">
-                ${I.svg(ind.icon, 28, "mx-auto text-royal group-hover:text-[#6FA8DC] transition-colors group-hover:scale-110 transition-transform duration-300", 1.6)}
+                ${I.svg(ind.icon, 28, "mx-auto text-royal group-hover:text-[#6FA8DC] group-hover-scale-110 transition-all duration-300", 1.6)}
                 <div class="mt-4 font-display font-bold text-sm text-navy tracking-tight group-hover:text-white transition-colors leading-snug">${esc(ind.name)}</div>
               </div>
             `).join("")}
@@ -712,6 +817,8 @@
         </div>
       </section>
 
+      ${renderFaqSection()}
+
       ${ctaSection()}
     </div>`;
   }
@@ -720,7 +827,7 @@
     setSeo({
       title: "About Us — Vertex Groups | Engineering & Manufacturing Company, Karad Maharashtra",
       description: "Vertex Groups is an industrial engineering and manufacturing company in Karad, Maharashtra — food processing machinery, raisin processing plants, fabrication and customized equipment, building on the experience of Technotech Engineers.",
-      canonical: "https://vertexgroup.co.in/about"
+      canonical: "https://vertexgroups.co.in/about"
     });
     return `<div data-testid="about-page">
       ${pageHero({
@@ -742,9 +849,9 @@
               <p class="text-[13px] text-slate-700 leading-relaxed italic">${esc(D.legacyNote)}</p>
             </div>
           </div>
-          <div class="lg:col-span-6 reveal-block">
+          <div class="lg:col-span-6 reveal-block" style="--reveal-delay: 0.12s">
             <div class="relative tick-plus border border-steel p-2 bg-white">
-              <img src="${esc(D.images.aboutFacility)}" alt="Manufacturing and assembly operations — Vertex Groups Karad facility (illustrative)" loading="lazy" class="w-full aspect-[4/3] object-cover" />
+              <img src="${esc(D.images.aboutFacility)}" alt="Manufacturing and assembly operations — Vertex Groups Karad facility (illustrative)" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover" />
             </div>
             <p class="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">Illustrative industrial imagery — actual facility photographs can be added by the admin team</p>
             <div class="mt-8 grid grid-cols-2 gap-px bg-steel border border-steel">
@@ -768,8 +875,8 @@
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           ${sectionHeading({ eyebrowText: "PRINCIPLES", title: "How We Think, Build and Deliver." })}
           <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-px bg-steel border border-steel">
-            ${D.aboutPillars.map((p) => `
-              <div class="bg-white p-8 h-full group hover:bg-navy transition-colors duration-300 reveal-block" data-testid="pillar-${esc(p.title.toLowerCase().replace(/\s+/g, "-"))}">
+            ${D.aboutPillars.map((p, idx) => `
+              <div class="bg-white p-8 h-full group hover:bg-navy transition-colors duration-300 reveal-block" style="--reveal-delay: ${(0.06 * idx).toFixed(2)}s" data-testid="pillar-${esc(p.title.toLowerCase().replace(/\s+/g, "-"))}">
                 ${I.svg(p.icon, 26, "text-royal group-hover:text-[#6FA8DC] transition-colors", 1.6)}
                 <h3 class="mt-5 font-display font-bold text-lg text-navy tracking-tight group-hover:text-white transition-colors">${esc(p.title)}</h3>
                 <p class="mt-3 text-sm text-slate-600 leading-relaxed group-hover:text-silver transition-colors">${esc(p.desc)}</p>
@@ -793,7 +900,7 @@
           </div>
           <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             ${D.capabilities.map((cap, i) => `
-              <div class="border border-steel bg-white p-6 hover:border-royal transition-colors h-full reveal-block" data-testid="capability-${i}">
+              <div class="border border-steel bg-white p-6 hover:border-royal transition-colors h-full reveal-block" style="--reveal-delay: ${(0.06 * i).toFixed(2)}s" data-testid="capability-${i}">
                 <div class="flex items-center gap-3">
                   <span class="font-mono text-xs text-royal tracking-[0.18em]">${String(i + 1).padStart(2, "0")}</span>
                   <span class="h-px flex-1 bg-steel"></span>
@@ -822,9 +929,9 @@
               </a>
             </div>
           </div>
-          <div class="lg:col-span-5 reveal-block">
+          <div class="lg:col-span-5 reveal-block" style="--reveal-delay: 0.12s">
             <div class="clip-corner border border-white/15 overflow-hidden">
-              <img src="${esc(D.images.qualityInspect)}" alt="Engineer inspecting machinery during quality check — Vertex Groups" loading="lazy" class="w-full aspect-[4/3] object-cover" />
+              <img src="${esc(D.images.qualityInspect)}" alt="Engineer inspecting machinery during quality check — Vertex Groups" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover" />
             </div>
           </div>
         </div>
@@ -835,11 +942,14 @@
 
   let productsState = { category: "All", query: "" };
 
-  function renderProducts() {
+  function renderProducts(params) {
+    if (params && params.get("q") != null && productsState.query === "") {
+      productsState.query = params.get("q") || "";
+    }
     setSeo({
       title: "Products & Machinery — Raisin Processing, Food Processing, Fabrication | Vertex Groups",
       description: "Browse the Vertex Groups machinery catalogue — raisin processing machines, food processing plants, industrial fabrication services, storage tanks, conveyors and customized industrial equipment.",
-      canonical: "https://vertexgroup.co.in/products"
+      canonical: "https://vertexgroups.co.in/products/"
     });
     const categories = ["All", "Raisin Processing Machinery", "Food Processing Machinery", "Industrial Fabrication", "Industrial Products"];
     const all = getProducts();
@@ -898,7 +1008,7 @@
     const all = getProducts();
     const product = all.find((p) => p.slug === slug);
     if (!product) {
-      setSeo({ title: "Product Not Found | Vertex Groups", canonical: `https://vertexgroup.co.in/products/${slug}` });
+      setSeo({ title: "Product Not Found | Vertex Groups", canonical: `https://vertexgroups.co.in/products/${slug}` });
       return `<div class="min-h-[60vh] flex items-center justify-center" data-testid="product-not-found">
         <div class="text-center">
           <h1 class="font-display font-extrabold text-2xl text-navy">Product not found</h1>
@@ -912,7 +1022,7 @@
     setSeo({
       title: `${product.name} — ${product.category} | Vertex Groups`,
       description: `${product.name}: ${product.tagline}. ${(product.intro || "").slice(0, 140)}`,
-      canonical: `https://vertexgroup.co.in/products/${slug}`,
+      canonical: `https://vertexgroups.co.in/products/${slug}`,
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "Product",
@@ -934,7 +1044,7 @@
           <a href="#/products" data-testid="product-back-link" class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-silver hover:text-white transition-colors">
             ${I.svg("arrow-left", 14)} Products &amp; Machinery
           </a>
-          <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start page-hero-anim">
             <div class="lg:col-span-6">
               ${eyebrow(product.category, true)}
               <h1 class="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.1]" data-testid="product-title">${esc(product.name)}</h1>
@@ -972,13 +1082,13 @@
               <p class="mt-4 text-sm sm:text-base text-slate-700 leading-relaxed" data-testid="product-intro">${esc(product.intro)}</p>
             </div>
             ${product.working_principle ? `
-              <div class="border-l-2 border-royal bg-lightblue p-6 reveal-block">
+              <div class="border-l-2 border-royal bg-lightblue p-6 reveal-block" style="--reveal-delay: 0.05s">
                 ${eyebrow("WORKING PRINCIPLE")}
                 <p class="mt-3 text-sm text-slate-700 leading-relaxed" data-testid="product-working">${esc(product.working_principle)}</p>
               </div>
             ` : ""}
             ${(product.components || []).length ? `
-              <div class="reveal-block">
+              <div class="reveal-block" style="--reveal-delay: 0.05s">
                 ${eyebrow("MAIN COMPONENTS")}
                 <ul class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-testid="product-components">
                   ${product.components.map((c) => `
@@ -990,7 +1100,7 @@
               </div>
             ` : ""}
             ${(product.applications || []).length ? `
-              <div class="reveal-block">
+              <div class="reveal-block" style="--reveal-delay: 0.05s">
                 ${eyebrow("APPLICATIONS")}
                 <div class="mt-4 flex flex-wrap gap-2" data-testid="product-applications">
                   ${product.applications.map((a) => `
@@ -1000,7 +1110,7 @@
               </div>
             ` : ""}
             ${(product.customization || []).length ? `
-              <div class="reveal-block">
+              <div class="reveal-block" style="--reveal-delay: 0.05s">
                 ${eyebrow("AVAILABLE CUSTOMIZATION")}
                 <ul class="mt-4 space-y-2" data-testid="product-customization">
                   ${product.customization.map((c) => `
@@ -1014,7 +1124,7 @@
           </div>
 
           <div class="lg:col-span-5">
-            <div class="border border-steel bg-white reveal-block" data-testid="product-specs-panel">
+            <div class="border border-steel bg-white reveal-block" style="--reveal-delay: 0.1s" data-testid="product-specs-panel">
               <div class="bg-navy px-5 py-4 flex items-center justify-between">
                 <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-white font-semibold">Technical Specifications</span>
                 <span class="font-mono text-[10px] text-[#6FA8DC]">${esc(product.name.split(" ")[0].toUpperCase())}</span>
@@ -1066,7 +1176,7 @@
     setSeo({
       title: "Raisin Processing Plant Manufacturer — Complete Turnkey Raisin Processing Lines | Vertex Groups",
       description: "Complete raisin processing plants by Vertex Groups — feed vibrator, cap steamer, dual aspiration, de-stemming, sizer, color Sortex integration, recycling conveyors and VFD control panels. Turnkey raisin machinery from Karad, Maharashtra.",
-      canonical: "https://vertexgroup.co.in/raisin-processing-plant"
+      canonical: "https://vertexgroups.co.in/raisin-processing-plant"
     });
     const machines = getProducts().filter((p) => p.division === "raisin");
     const getSpecVal = (m, key) => ((m.specs || []).find((s) => s.label.toLowerCase().includes(key)) || {}).value || "—";
@@ -1173,9 +1283,9 @@
               `).join("")}
             </div>
           </div>
-          <div class="lg:col-span-7 reveal-block">
+          <div class="lg:col-span-7 reveal-block" style="--reveal-delay: 0.1s">
             <div class="tick-plus border border-steel bg-lightblue/50 p-4 sm:p-6">
-              <img src="${esc(D.images.raisinLineRender)}" alt="Complete Vertex Groups raisin processing plant line — feed elevator, processing machines and grading conveyors" class="w-full object-contain" data-testid="raisin-line-render" />
+              <img src="${esc(D.images.raisinLineRender)}" alt="Complete Vertex Groups raisin processing plant line — feed elevator, processing machines and grading conveyors" decoding="async" class="w-full object-contain" data-testid="raisin-line-render" />
             </div>
             <p class="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">Complete raisin processing line — Vertex Groups machinery</p>
           </div>
@@ -1227,12 +1337,12 @@
           </div>
           <div class="lg:col-span-6 space-y-6">
             ${D.brochures.slice(0, 2).map((b, idx) => `
-              <div class="border border-steel bg-white reveal-block" data-testid="raisin-brochure-reference-${idx}">
+              <div class="border border-steel bg-white reveal-block" style="--reveal-delay: ${(0.12 + 0.06 * idx).toFixed(2)}s" data-testid="raisin-brochure-reference-${idx}">
                 <div class="border-b border-steel bg-navy px-5 py-3.5 flex items-center justify-between">
                   <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-white font-semibold">${esc(b.title)}</span>
                 </div>
                 <button type="button" data-brochure-idx="${idx}" class="block w-full p-3 bg-lightblue/40 hover:bg-lightblue/70 transition-colors cursor-zoom-in raisin-brochure-btn" data-testid="raisin-brochure-link-${idx}">
-                  <img src="${esc(b.url)}" alt="${esc(b.caption)}" loading="lazy" class="w-full border border-steel" />
+                  <img src="${esc(b.url)}" alt="${esc(b.caption)}" loading="lazy" decoding="async" class="w-full border border-steel" />
                 </button>
                 <p class="px-5 py-4 text-xs text-slate-600 leading-relaxed border-t border-steel">${esc(b.caption)}. Click to view the full-resolution reference.</p>
               </div>
@@ -1249,7 +1359,7 @@
             title: "Line Machinery — Key Specifications.",
             sub: "Published specifications from the Vertex Groups raisin machinery panels. Plant-level capacities and layouts are customized per project."
           })}
-          <div class="mt-10 overflow-x-auto border border-white/10 reveal-block">
+          <div class="mt-10 overflow-x-auto border border-white/10 reveal-block" style="--reveal-delay: 0.1s">
             <table class="w-full min-w-[760px] text-left" data-testid="raisin-specs-table">
               <thead>
                 <tr class="bg-white/[0.05] border-b border-white/10">
@@ -1284,7 +1394,7 @@
     setSeo({
       title: "Food Processing Solutions — Mango Pulp, Tomato Ketchup, Potato Chips, Jaggery Plants | Vertex Groups",
       description: "Food processing machinery and turnkey plants by Vertex Groups — mango pulp and aseptic lines, tomato ketchup plants, potato chips lines, jaggery plants, washing lines, cutting, dicing, dehydration and grading equipment.",
-      canonical: "https://vertexgroup.co.in/food-processing-solutions"
+      canonical: "https://vertexgroups.co.in/food-processing-solutions"
     });
     const list = getProducts().filter((p) => p.division === foodTab);
     return `<div data-testid="food-processing-page">
@@ -1304,7 +1414,7 @@
           })}
           <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-px bg-steel border border-steel">
             ${D.foodIntroCards.map((c, idx) => `
-              <div class="bg-white p-7 h-full hover:bg-navy group transition-colors duration-300 reveal-block" data-testid="food-intro-card-${idx}">
+              <div class="bg-white p-7 h-full hover:bg-navy group transition-colors duration-300 reveal-block" style="--reveal-delay: ${(0.07 * idx).toFixed(2)}s" data-testid="food-intro-card-${idx}">
                 <span class="font-mono text-xs text-royal tracking-[0.2em] group-hover:text-[#6FA8DC] transition-colors">0${idx + 1}</span>
                 <h3 class="mt-4 font-display font-bold text-lg text-navy tracking-tight group-hover:text-white transition-colors">${esc(c.title)}</h3>
                 <p class="mt-3 text-[13px] text-slate-600 leading-relaxed group-hover:text-silver transition-colors">${esc(c.desc)}</p>
@@ -1335,7 +1445,7 @@
     setSeo({
       title: "Fabrication & Engineering — Fiber Laser Cutting, CNC Bending, SS/MS Fabrication | Vertex Groups",
       description: "Industrial fabrication and engineering services by Vertex Groups — CNC fiber laser cutting, press brake bending, sheet metal fabrication, stainless steel and mild steel fabrication, and custom engineering from Karad, Maharashtra.",
-      canonical: "https://vertexgroup.co.in/fabrication"
+      canonical: "https://vertexgroups.co.in/fabrication"
     });
     const fabProducts = getProducts().filter((p) => p.division === "fabrication");
     return `<div data-testid="fabrication-page">
@@ -1379,11 +1489,11 @@
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           ${sectionHeading({ eyebrowText: "SERVICES", title: "Six Fabrication Services." })}
           <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="fab-services-grid">
-            ${D.fabServices.map((srv) => {
+            ${D.fabServices.map((srv, idx) => {
               const prod = fabProducts.find((p) => p.slug === srv.slug);
-              return `<a href="#/services/${esc(srv.slug)}" data-testid="service-card-${esc(srv.slug)}" class="group block bg-white border border-steel hover:border-royal transition-colors overflow-hidden h-full reveal-block">
+              return `<a href="#/services/${esc(srv.slug)}" data-testid="service-card-${esc(srv.slug)}" style="--reveal-delay: ${(0.06 * idx).toFixed(2)}s" class="group block bg-white border border-steel hover:border-royal transition-colors overflow-hidden h-full reveal-block">
                 <div class="relative h-44 overflow-hidden">
-                  <img src="${esc(srv.image)}" alt="${esc(prod ? prod.name : srv.slug)}" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src="${esc(srv.image)}" alt="${esc(prod ? prod.name : srv.slug)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   <div class="absolute inset-0 bg-gradient-to-t from-navy/70 to-transparent"></div>
                   <span class="absolute top-3 left-3 bg-navy/85 text-white font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-1">Service ${esc(srv.num)}</span>
                   ${I.svg("arrow-up-right", 18, "absolute bottom-3 right-3 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5")}
@@ -1406,7 +1516,7 @@
     setSeo({
       title: "Infrastructure & Manufacturing Capabilities — Vertex Groups, Karad",
       description: "Manufacturing infrastructure of Vertex Groups, Karad — fiber laser cutting facility, CNC bending, welding and fabrication, assembly, quality inspection and engineering design capabilities.",
-      canonical: "https://vertexgroup.co.in/infrastructure"
+      canonical: "https://vertexgroups.co.in/infrastructure"
     });
     const infraIcons = ["scan", "cog", "flame", "wrench", "square-check-big", "drafting-compass"];
     return `<div data-testid="infrastructure-page">
@@ -1425,7 +1535,7 @@
           })}
           <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-steel border border-steel" data-testid="infra-grid">
             ${D.capabilities.map((cap, i) => `
-              <div class="bg-white p-7 h-full group hover:bg-navy transition-colors duration-300 reveal-block" data-testid="infra-card-${i}">
+              <div class="bg-white p-7 h-full group hover:bg-navy transition-colors duration-300 reveal-block" style="--reveal-delay: ${(0.06 * i).toFixed(2)}s" data-testid="infra-card-${i}">
                 <div class="flex items-center justify-between">
                   ${I.svg(infraIcons[i % infraIcons.length], 24, "text-royal group-hover:text-[#6FA8DC] transition-colors", 1.6)}
                   <span class="font-mono text-xs text-silver group-hover:text-white/40 transition-colors">${String(i + 1).padStart(2, "0")}</span>
@@ -1445,9 +1555,9 @@
           </div>
           <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-testid="infra-photo-grid">
             ${D.infraGallery.map((g, i) => `
-              <figure class="group border border-steel bg-white overflow-hidden reveal-block" data-testid="infra-photo-${i}">
+              <figure class="group border border-steel bg-white overflow-hidden reveal-block" style="--reveal-delay: ${(0.06 * i).toFixed(2)}s" data-testid="infra-photo-${i}">
                 <div class="h-52 overflow-hidden">
-                  <img src="${esc(g.image)}" alt="${esc(g.title)} — ${esc(g.note)}" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src="${esc(g.image)}" alt="${esc(g.title)} — ${esc(g.note)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <figcaption class="p-4">
                   <div class="font-display font-bold text-sm text-navy">${esc(g.title)}</div>
@@ -1462,10 +1572,10 @@
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div class="lg:col-span-6 reveal-block">
             <div class="clip-corner border border-white/15 overflow-hidden">
-              <img src="${esc(D.images.qualityInspect)}" alt="Dimensional quality inspection of fabricated components — Vertex Groups" loading="lazy" class="w-full aspect-[4/3] object-cover" />
+              <img src="${esc(D.images.qualityInspect)}" alt="Dimensional quality inspection of fabricated components — Vertex Groups" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover" />
             </div>
           </div>
-          <div class="lg:col-span-6 reveal-block">
+          <div class="lg:col-span-6 reveal-block" style="--reveal-delay: 0.1s">
             ${sectionHeading({
               light: true,
               eyebrowText: "QUALITY ENGINEERING",
@@ -1500,7 +1610,7 @@
     setSeo({
       title: "Projects & Gallery — Raisin Plants, Fabrication, Laser Cutting | Vertex Groups",
       description: "Project portfolio and gallery of Vertex Groups — raisin processing plants, food processing machinery, industrial fabrication, laser cutting and stainless steel fabrication projects, including Technotech Engineers legacy experience.",
-      canonical: "https://vertexgroup.co.in/projects"
+      canonical: "https://vertexgroups.co.in/projects"
     });
     const cats = ["All", "Raisin Processing Plants", "Food Processing Machinery", "Industrial Fabrication", "Laser Cutting Projects", "Stainless Steel Fabrication", "Customized Engineering Projects"];
     const all = getProjects();
@@ -1515,7 +1625,7 @@
         image: D.images.legacyBay
       })}
       <section class="bg-obsidian border-b border-white/10" data-testid="projects-legacy-banner">
-        <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-10">
+        <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-10 reveal-block">
           <h2 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white" data-testid="projects-legacy-title">OUR ENGINEERING EXPERIENCE — BUILT ON REAL INDUSTRIAL PROJECTS</h2>
           <p class="mt-3 max-w-3xl text-sm text-silver leading-relaxed">${esc(D.legacyNote)}</p>
         </div>
@@ -1539,10 +1649,10 @@
           ` : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8" data-testid="projects-grid">
               ${list.map((proj, pIdx) => `
-                <article class="group border border-steel bg-white hover:border-royal transition-colors reveal-block" data-testid="project-card-${esc(proj.slug)}">
+                <article class="group border border-steel bg-white hover:border-royal transition-colors reveal-block" style="--reveal-delay: ${Math.min(0.05 * pIdx, 0.25).toFixed(2)}s" data-testid="project-card-${esc(proj.slug)}">
                   <div class="relative overflow-hidden">
                     <button type="button" data-proj-idx="${pIdx}" data-img-idx="0" class="block w-full cursor-zoom-in proj-lb-btn" data-testid="project-image-btn-${esc(proj.slug)}">
-                      <img src="${esc((proj.images || [])[0] || "")}" alt="${esc(proj.title)} — Vertex Groups project" loading="lazy" class="w-full aspect-[16/10] object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                      <img src="${esc((proj.images || [])[0] || "")}" alt="${esc(proj.title)} — Vertex Groups project" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
                     </button>
                     <span class="absolute top-3 left-3 bg-navy/90 text-white font-mono text-[9px] uppercase tracking-[0.16em] px-2.5 py-1">${esc(proj.category)}</span>
                     ${proj.legacy ? `<span class="absolute top-3 right-3 bg-obsidian/90 text-silver font-mono text-[9px] uppercase tracking-[0.16em] px-2.5 py-1" data-testid="project-legacy-badge-${esc(proj.slug)}">Legacy &middot; Technotech Engineers</span>` : ""}
@@ -1586,9 +1696,9 @@
           })}
           <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" data-testid="brochure-grid">
             ${D.brochures.map((b, idx) => `
-              <button type="button" data-brochure-idx="${idx}" class="group block w-full text-left border border-white/10 bg-white/[0.03] hover:border-royal transition-colors reveal-block brochure-lb-btn" data-testid="brochure-card-${idx}">
+              <button type="button" data-brochure-idx="${idx}" style="--reveal-delay: ${(0.06 * idx).toFixed(2)}s" class="group block w-full text-left border border-white/10 bg-white/[0.03] hover:border-royal transition-colors reveal-block brochure-lb-btn" data-testid="brochure-card-${idx}">
                 <div class="overflow-hidden">
-                  <img src="${esc(b.url)}" alt="${esc(b.caption)}" loading="lazy" class="w-full aspect-[16/10] object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
+                  <img src="${esc(b.url)}" alt="${esc(b.caption)}" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
                 </div>
                 <div class="p-4">
                   <div class="font-display font-bold text-sm text-white">${esc(b.title)}</div>
@@ -1607,7 +1717,7 @@
     setSeo({
       title: "Contact Us — Vertex Groups | Karad, Maharashtra",
       description: "Contact Vertex Groups for raisin processing plants, food processing machinery, fabrication and laser cutting enquiries. Located at Koparde Haweli, Karad, Maharashtra.",
-      canonical: "https://vertexgroup.co.in/contact"
+      canonical: "https://vertexgroups.co.in/contact"
     });
     const settings = getSettings();
     const interest = params.get("interest") || "";
@@ -1626,11 +1736,11 @@
       <section class="bg-lightblue/50 bp-grid" data-testid="contact-main">
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div class="lg:col-span-5 space-y-5">
-            <div>
+            <div class="reveal-block">
               ${eyebrow("REACH US")}
               <h2 class="mt-3 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-navy">Vertex Groups</h2>
             </div>
-            <div class="border border-steel bg-white p-6 space-y-5" data-testid="contact-info-card">
+            <div class="border border-steel bg-white p-6 space-y-5 reveal-block" style="--reveal-delay: 0.05s" data-testid="contact-info-card">
               <div class="flex gap-3.5 items-start" data-testid="contact-address">
                 <span class="mt-0.5 flex h-9 w-9 items-center justify-center bg-navy text-white shrink-0">${I.svg("arrow-up-right", 16)}</span>
                 <div>
@@ -1660,14 +1770,14 @@
                 </div>
               </div>
             </div>
-            <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" data-testid="contact-whatsapp-btn" class="flex items-center gap-3.5 border border-emerald-600/30 bg-emerald-50 hover:bg-emerald-100 p-5 transition-colors">
+            <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" data-testid="contact-whatsapp-btn" style="--reveal-delay: 0.1s" class="flex items-center gap-3.5 border border-emerald-600/30 bg-emerald-50 hover:bg-emerald-100 p-5 transition-colors reveal-block">
               <span class="flex h-11 w-11 items-center justify-center bg-[#128C4A] text-white shrink-0">${I.svg("message-circle", 20)}</span>
               <div>
                 <div class="font-display font-bold text-navy text-sm">WhatsApp Enquiry</div>
                 <div class="text-xs text-slate-600 mt-0.5">Chat directly with our team for quick responses</div>
               </div>
             </a>
-            <div class="border border-steel bg-white overflow-hidden" data-testid="contact-map">
+            <div class="border border-steel bg-white overflow-hidden reveal-block" style="--reveal-delay: 0.12s" data-testid="contact-map">
               <iframe title="Vertex Groups location map — Karad, Maharashtra" src="https://www.google.com/maps?q=${encodeURIComponent(settings.maps_query)}&output=embed" class="w-full h-64 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-testid="contact-map-iframe"></iframe>
               <div class="px-5 py-3 border-t border-steel flex items-center justify-between">
                 <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">${esc(settings.maps_query)}</span>
@@ -1676,7 +1786,7 @@
             </div>
           </div>
 
-          <div class="lg:col-span-7" id="enquiry-form-container">
+          <div class="lg:col-span-7 reveal-block" style="--reveal-delay: 0.08s" id="enquiry-form-container">
             <form id="enquiry-form" data-eq-type="${esc(eqType)}" data-prod-slug="${esc(prodSlug)}" class="border p-6 sm:p-8 bg-white border-steel" data-testid="enquiry-form" novalidate>
               <div class="flex items-center justify-between gap-3 pb-5 border-b border-steel/60 mb-6">
                 <div>
@@ -2130,65 +2240,11 @@
   let activeFlowTimer = null;
   let activeScrollCleanup = null;
 
-  // Lenis-style smooth wheel scrolling (lerp 0.1, wheelMultiplier 0.95)
-  const smoothScroll = (() => {
-    let targetY = 0;
-    let currentY = 0;
-    let rafId = null;
-    let active = false;
-
-    const prefersReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function tick() {
-      const diff = targetY - currentY;
-      if (Math.abs(diff) < 0.45) {
-        currentY = targetY;
-        window.scrollTo(0, currentY);
-        rafId = null;
-        return;
-      }
-      currentY += diff * 0.1;
-      window.scrollTo(0, currentY);
-      rafId = requestAnimationFrame(tick);
-    }
-
-    function onWheel(e) {
-      if (!active || prefersReduced() || e.ctrlKey) return;
-      if (lightbox.index != null) return;
-      if (document.getElementById("mobile-drawer")?.classList.contains("is-open")) return;
-      if (document.querySelector('[data-testid="product-editor-modal"], #project-editor-form')) return;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll <= 0) return;
-
-      e.preventDefault();
-      if (rafId == null) {
-        currentY = window.scrollY;
-        targetY = currentY;
-      }
-      targetY = Math.max(0, Math.min(maxScroll, targetY + e.deltaY * 0.95));
-      if (rafId == null) rafId = requestAnimationFrame(tick);
-    }
-
-    window.addEventListener("wheel", onWheel, { passive: false });
-
-    return {
-      setEnabled(flag) {
-        active = flag;
-        if (!flag && rafId != null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-      },
-      reset() {
-        if (rafId != null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        currentY = 0;
-        targetY = 0;
-      }
-    };
-  })();
+  // Native hardware-composited scroll (no wheel hijacking or CSS scroll-behavior conflict)
+  const smoothScroll = {
+    setEnabled() {},
+    reset() {}
+  };
 
   function animateCounter(el) {
     if (el.dataset.counted === "1") return;
@@ -2203,7 +2259,7 @@
       return;
     }
     const start = performance.now();
-    const duration = 900;
+    const duration = 800;
     const step = (now) => {
       const p = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
@@ -2230,7 +2286,7 @@
             obs.unobserve(entry.target);
           }
         });
-      }, { rootMargin: "-40px 0px" });
+      }, { rootMargin: "0px 0px -30px 0px", threshold: 0.02 });
       blocks.forEach((b) => obs.observe(b));
 
       const cntObs = new IntersectionObserver((entries) => {
@@ -2240,7 +2296,7 @@
             cntObs.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.35 });
+      }, { threshold: 0.25 });
       counters.forEach((c) => cntObs.observe(c));
     } else {
       blocks.forEach((b) => b.classList.add("is-visible"));
@@ -2253,10 +2309,19 @@
     const navbar = document.getElementById("main-navbar");
     const backTop = document.getElementById("back-to-top-btn");
 
-    const onScroll = () => {
+    let docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let heroH = heroBg?.parentElement?.offsetHeight || 700;
+    let ticking = false;
+
+    const recalc = () => {
+      docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (heroBg) heroH = heroBg.parentElement?.offsetHeight || 700;
+    };
+
+    const updateFrame = () => {
+      ticking = false;
       const sy = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (progressBar && docHeight > 0) {
+      if (progressBar) {
         const pct = Math.max(0, Math.min(1, sy / docHeight));
         progressBar.style.transform = `scaleX(${pct})`;
       }
@@ -2266,8 +2331,7 @@
       if (backTop) {
         backTop.classList.toggle("is-visible", sy > 420);
       }
-      if (heroBg) {
-        const heroH = heroBg.parentElement?.offsetHeight || 700;
+      if (heroBg && sy <= heroH + 60) {
         const progress = Math.max(0, Math.min(1, sy / heroH));
         heroBg.style.transform = `translate3d(0, ${(progress * 18).toFixed(2)}%, 0)`;
         if (heroContent) {
@@ -2277,9 +2341,20 @@
       }
     };
 
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateFrame);
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    activeScrollCleanup = () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", recalc, { passive: true });
+    updateFrame();
+    activeScrollCleanup = () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", recalc);
+    };
   }
 
   function attachEvents(pathname) {
@@ -2725,7 +2800,7 @@
     let pageHtml = "";
     if (pathname === "/") pageHtml = renderHome();
     else if (pathname === "/about") pageHtml = renderAbout();
-    else if (pathname === "/products") pageHtml = renderProducts();
+    else if (pathname === "/products") pageHtml = renderProducts(params);
     else if (pathname.startsWith("/products/")) pageHtml = renderProductDetail(pathname.slice("/products/".length));
     else if (pathname === "/raisin-processing-plant") pageHtml = renderRaisinPlant();
     else if (pathname === "/food-processing-solutions") pageHtml = renderFoodProcessing();
@@ -2744,11 +2819,16 @@
       ${renderWhatsAppFloat(settings)}
     </div>`;
 
+    window.scrollTo({ top: 0, behavior: "instant" });
     attachEvents(pathname);
-    bindScrollAnimations();
-    window.scrollTo(0, 0);
+    requestAnimationFrame(() => bindScrollAnimations());
   }
 
+  window.addEventListener("popstate", renderApp);
   window.addEventListener("hashchange", renderApp);
-  window.addEventListener("DOMContentLoaded", renderApp);
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", renderApp);
+  } else {
+    renderApp();
+  }
 })();

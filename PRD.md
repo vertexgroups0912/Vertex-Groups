@@ -1,7 +1,7 @@
 # PRD — VERTEX GROUPS Corporate Website
 
 ## Original Problem Statement
-Build a complete, modern, premium, fully responsive corporate website for **VERTEX GROUPS** (vertexgroup.co.in), an Indian industrial engineering, manufacturing and fabrication company based in Karad, Maharashtra. The group covers food processing machinery (especially turnkey raisin processing plants), industrial fabrication (fiber laser cutting, CNC press brake bending, SS/MS fabrication, sheet metal), and customized industrial equipment. Brand builds on the legacy experience of Technotech Engineers. Brand colors: Deep Navy #102B46, Royal Blue #1769AA, White #FFFFFF, Metallic Silver #AEB8C2, Light Blue #EAF3FA. Tagline: "Engineering Precision. Building Possibilities."
+Build a complete, modern, premium, fully responsive corporate website for **VERTEX GROUPS** (vertexgroups.co.in), an Indian industrial engineering, manufacturing and fabrication company based in Karad, Maharashtra. The group covers food processing machinery (especially turnkey raisin processing plants), industrial fabrication (fiber laser cutting, CNC press brake bending, SS/MS fabrication, sheet metal), and customized industrial equipment. Brand builds on the legacy experience of Technotech Engineers. Brand colors: Deep Navy #102B46, Royal Blue #1769AA, White #FFFFFF, Metallic Silver #AEB8C2, Light Blue #EAF3FA. Tagline: "Engineering Precision. Building Possibilities."
 
 ## User Personas
 - **Plant owners / food processors** — raisin, mango, tomato, potato, jaggery producers seeking machinery or turnkey plants.
@@ -45,7 +45,7 @@ Build a complete, modern, premium, fully responsive corporate website for **VERT
 ### P1
 - Replace illustrative stock facility images with real factory photographs (admin uploads).
 - Update real phone/WhatsApp number + confirm notification email in Admin Settings.
-- Deploy + configure custom domain vertexgroup.co.in + SSL.
+- Deploy + configure custom domain vertexgroups.co.in + SSL.
 
 ### P2
 - Add real customer project case studies & machinery photos to Projects gallery.
@@ -57,4 +57,4 @@ Build a complete, modern, premium, fully responsive corporate website for **VERT
 ## Next Tasks
 1. User adds real contact number/WhatsApp in Admin Settings.
 2. User uploads real factory + project photos via admin.
-3. Deploy to production and map vertexgroup.co.in.
+3. Deploy to production and map vertexgroups.co.in.

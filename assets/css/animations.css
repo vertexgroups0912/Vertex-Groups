@@ -1,7 +1,4 @@
-/* Vertex Groups — Original Motion Specs + Enhanced Customer Experience Animations */
-html {
-  scroll-behavior: smooth;
-}
+/* Vertex Groups — GPU-Composited Animations & Original Motion Specs */
 
 /* Top Scroll Progress Indicator */
 .scroll-progress-bar {
@@ -15,69 +12,79 @@ html {
   transform: scaleX(0);
   z-index: 65;
   pointer-events: none;
-  transition: transform 0.08s linear;
+  will-change: transform;
 }
 
 header[data-testid="main-navbar"] {
-  transition: box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+  background-color: rgba(255, 255, 255, 0.96);
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 header[data-testid="main-navbar"].is-scrolled {
   box-shadow: 0 10px 30px -12px rgba(16, 43, 70, 0.14);
-  background-color: rgba(255, 255, 255, 0.97);
+  background-color: #ffffff;
 }
 
-/* Kinetic Masked Hero Reveal (matching vertexgroups.co.in) */
+#hero-parallax-bg,
+#hero-scroll-content {
+  will-change: transform, opacity;
+}
+
+.group:hover .group-hover-scale-110 {
+  transform: scale(1.1);
+}
+
+/* Kinetic Masked Hero Reveal (exact vertexgroups.co.in timings) */
 @keyframes heroLineIn {
   from {
-    transform: translateY(110%);
+    transform: translate3d(0, 110%, 0);
   }
   to {
-    transform: translateY(0%);
+    transform: translate3d(0, 0%, 0);
   }
 }
 
 @keyframes heroFadeRight {
   from {
     opacity: 0;
-    transform: translateX(-18px);
+    transform: translate3d(-18px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes heroFadeUp {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes pageHeroIn {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 24px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes tabFadeIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -96,23 +103,6 @@ header[data-testid="main-navbar"].is-scrolled {
   }
   to {
     transform: scaleX(1);
-  }
-}
-
-@keyframes laserScan {
-  0% {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.45;
-  }
-  80% {
-    opacity: 0.45;
-  }
-  100% {
-    transform: translateY(120vh);
-    opacity: 0;
   }
 }
 
@@ -139,7 +129,7 @@ header[data-testid="main-navbar"].is-scrolled {
 @keyframes waPulseRing {
   0% {
     transform: scale(1);
-    opacity: 0.45;
+    opacity: 0.4;
   }
   70% {
     transform: scale(1.22);
@@ -157,7 +147,7 @@ header[data-testid="main-navbar"].is-scrolled {
 }
 
 .hero-line-anim {
-  transform: translateY(110%);
+  transform: translate3d(0, 110%, 0);
   animation: heroLineIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--line-delay, 0.35s) forwards;
 }
 
@@ -191,26 +181,13 @@ header[data-testid="main-navbar"].is-scrolled {
 }
 
 .page-route-anim {
-  animation: heroFadeOnly 0.3s ease-out forwards;
+  animation: heroFadeOnly 0.28s ease-out forwards;
 }
 
-/* Subtle industrial laser scan sweep in hero */
-.hero-laser-sweep {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 0%, rgba(79, 163, 227, 0.65) 50%, transparent 100%);
-  box-shadow: 0 0 18px rgba(23, 105, 170, 0.6);
-  pointer-events: none;
-  animation: laserScan 7.5s cubic-bezier(0.4, 0, 0.2, 1) 0.8s infinite;
-}
-
-/* Staggered Scroll Reveals */
+/* Staggered Scroll Reveals (matching Bx whileInView) */
 .reveal-block {
   opacity: 0;
-  transform: translateY(26px);
+  transform: translate3d(0, 26px, 0);
   transition:
     opacity 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) var(--reveal-delay, 0s),
     transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) var(--reveal-delay, 0s);
@@ -218,12 +195,12 @@ header[data-testid="main-navbar"].is-scrolled {
 
 .reveal-block.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Interactive Raisin 10-Stage Flow Highlight */
 .flow-stage-card {
-  transition: border-color 0.35s ease, background-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+  transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
 }
 
@@ -282,16 +259,17 @@ header[data-testid="main-navbar"].is-scrolled {
 /* Editorial Marquee (exact 42s linear infinite with pause-on-hover) */
 @keyframes vertexMarquee {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .marquee-track {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: vertexMarquee 42s linear infinite;
 }
 
@@ -330,19 +308,15 @@ header[data-testid="main-navbar"].is-scrolled {
 }
 
 #mobile-drawer-panel {
-  transform: translateX(100%);
+  transform: translate3d(100%, 0, 0);
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #mobile-drawer.is-open #mobile-drawer-panel {
-  transform: translateX(0%);
+  transform: translate3d(0%, 0, 0);
 }
 
 /* WhatsApp Pulse & Back-to-Top Floating Button */
-.wa-float-btn {
-  position: relative;
-}
-
 .wa-float-btn::before {
   content: "";
   position: absolute;
@@ -353,16 +327,52 @@ header[data-testid="main-navbar"].is-scrolled {
 }
 
 .back-to-top-btn {
+  bottom: 5rem;
+  z-index: 89;
   opacity: 0;
-  transform: translateY(12px);
+  transform: translate3d(0, 12px, 0);
   pointer-events: none;
   transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
 }
 
 .back-to-top-btn.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
   pointer-events: auto;
+}
+
+/* Missing Tailwind utility definitions for purged main.css */
+.z-\[70\] { z-index: 70; }
+.max-w-\[85vw\] { max-width: 85vw; }
+.mb-0 { margin-bottom: 0; }
+.mb-4 { margin-bottom: 1rem; }
+.ml-2 { margin-left: 0.5rem; }
+.border-white\/12 { border-color: rgba(255, 255, 255, 0.12); }
+.divide-white\/12 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255, 255, 255, 0.12); }
+@media (min-width: 640px) {
+  .sm\:inline { display: inline; }
+}
+@media (min-width: 1024px) {
+  .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Footer watermark: scales fluidly so all 13 letters of VERTEX GROUPS fit cleanly without clipping */
+.footer-watermark {
+  font-size: clamp(2.1rem, 8.9vw, 7.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  width: 100%;
+  text-align: center;
+}
+
+.footer-bottom-bar {
+  padding-bottom: 4rem;
+}
+@media (min-width: 1024px) {
+  .footer-bottom-bar {
+    padding-bottom: 0;
+    padding-right: 9.5rem;
+  }
 }
 
 /* Toast notifications */
@@ -408,9 +418,6 @@ header[data-testid="main-navbar"].is-scrolled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .hero-eyebrow-anim,
   .hero-line-anim,
   .hero-sub-anim,
@@ -428,7 +435,6 @@ header[data-testid="main-navbar"].is-scrolled {
     animation: none !important;
     transition: none !important;
   }
-  .hero-laser-sweep,
   .marquee-track,
   .wa-float-btn::before {
     animation: none !important;
