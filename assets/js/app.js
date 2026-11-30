@@ -337,7 +337,7 @@
       <div class="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div class="flex flex-col lg:flex-row lg:items-center gap-8 justify-between">
           <div class="max-w-2xl reveal-block">
-            <div class="font-mono text-[11px] uppercase tracking-[0.24em] text-[#6FA8DC] font-semibold">SYS.REF // RFQ &middot; 24 HR RESPONSE</div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.24em] text-[#6FA8DC] font-semibold">RFQ &middot; 24 HR RESPONSE</div>
             <h2 class="mt-3 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">Have an engineering drawing or a plant requirement?</h2>
             <p class="mt-3 text-sm sm:text-base text-silver leading-relaxed">Share your CAD / DXF drawing, layout or project brief — our engineering team will review it and respond with a technical estimate.</p>
           </div>
@@ -563,7 +563,7 @@
     return `<section class="bg-white border-t border-steel" data-testid="faq-section">
       <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
         ${sectionHeading({
-          eyebrowText: "SYS.REF // 08 · FREQUENTLY ASKED QUESTIONS",
+          eyebrowText: "FREQUENTLY ASKED QUESTIONS",
           title: "Common Questions About Our Machinery & Manufacturing.",
           sub: "Key specifications, turnkey plant capabilities, fabrication tolerances, and enquiry details for Vertex Groups, Karad."
         })}
@@ -624,7 +624,7 @@
           <span class="font-mono text-[10px] tracking-[0.3em] text-silver/60 rotate-90 origin-center whitespace-nowrap">17.2861&deg; N &mdash; 74.1842&deg; E &middot; KARAD</span>
         </div>
         <div class="relative z-10 mx-auto max-w-[1400px] w-full px-4 sm:px-6 lg:px-8 py-24" id="hero-scroll-content">
-          <div class="hero-eyebrow-anim">${eyebrow("SYS.REF // 01 · VERTEX GROUPS · KARAD, MAHARASHTRA", true)}</div>
+          <div class="hero-eyebrow-anim">${eyebrow("VERTEX GROUPS · KARAD, MAHARASHTRA", true)}</div>
           <h1 class="mt-7 font-display font-extrabold tracking-tight leading-[1.04] text-4xl sm:text-5xl lg:text-6xl" data-testid="hero-headline">
             ${heroLines.map((line, i) => `
               <span class="block overflow-hidden pb-1 -mb-1">
@@ -660,7 +660,7 @@
       <section class="bg-white" data-testid="intro-section">
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div class="lg:col-span-5 reveal-block">
-            ${eyebrow("SYS.REF // 02 · COMPANY")}
+            ${eyebrow("COMPANY")}
             <h2 class="mt-4 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-navy leading-tight">Engineering &amp; Manufacturing, Built Around Your Process.</h2>
             <div class="mt-5 rule-dash w-24"></div>
           </div>
@@ -691,7 +691,7 @@
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             ${sectionHeading({
-              eyebrowText: "SYS.REF // 03 · BUSINESS DIVISIONS",
+              eyebrowText: "BUSINESS DIVISIONS",
               title: "Seven Divisions. One Integrated Manufacturing Group.",
               sub: "From complete raisin processing plants to precision laser-cut components — every division is engineered, fabricated and assembled in-house."
             })}
@@ -733,7 +733,7 @@
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             ${sectionHeading({
-              eyebrowText: "SYS.REF // 04 · FEATURED MACHINERY",
+              eyebrowText: "FEATURED MACHINERY",
               title: "Machines That Run Real Production Lines.",
               sub: "Selected machinery from the Vertex Groups catalogue — built with MS & SS 304 construction and food-grade components."
             })}
@@ -750,7 +750,7 @@
       <section class="relative bg-obsidian bp-grid-dark overflow-hidden" data-testid="legacy-section">
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div class="lg:col-span-6 reveal-block">
-            ${eyebrow("SYS.REF // 05 · ENGINEERING LEGACY", true)}
+            ${eyebrow("ENGINEERING LEGACY", true)}
             <h2 class="mt-4 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">Our Engineering Experience — Built on Real Industrial Projects.</h2>
             <p class="mt-5 text-sm sm:text-base text-silver leading-relaxed">${esc(D.legacyNote)}</p>
             <div class="mt-8 border border-white/10 bg-white/[0.03] p-6">
@@ -780,7 +780,7 @@
       <section class="bg-white border-b border-steel" data-testid="industries-section">
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           ${sectionHeading({
-            eyebrowText: "SYS.REF // 06 · INDUSTRIES WE SERVE",
+            eyebrowText: "INDUSTRIES WE SERVE",
             title: "Machinery for the Industries That Feed and Build.",
             className: "mx-auto text-center"
           })}
@@ -798,7 +798,7 @@
       <section class="bg-lightblue/50 bp-grid" data-testid="why-choose-section">
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           ${sectionHeading({
-            eyebrowText: "SYS.REF // 07 · WHY VERTEX GROUPS",
+            eyebrowText: "WHY VERTEX GROUPS",
             title: "Why Manufacturers Choose Vertex Groups.",
             sub: "Engineering depth, in-house fabrication and a project-first way of working — the reasons plants trust us with their production lines."
           })}
@@ -831,7 +831,7 @@
     });
     return `<div data-testid="about-page">
       ${pageHero({
-        eyebrowText: "SYS.REF // ABOUT · THE GROUP",
+        eyebrowText: "ABOUT · THE GROUP",
         title: "An Engineering Group Built for Industrial India.",
         sub: "Vertex Groups brings together industrial machinery manufacturing, food processing solutions, engineering fabrication, sheet metal processing and customized industrial manufacturing — from Karad, Maharashtra.",
         image: D.images.aboutHero
@@ -962,7 +962,7 @@
 
     return `<div data-testid="products-page">
       ${pageHero({
-        eyebrowText: "SYS.REF // CATALOGUE",
+        eyebrowText: "CATALOGUE",
         title: "Products & Machinery.",
         sub: "Raisin processing lines, food processing plants, fabrication services and industrial products — engineered and manufactured in-house at Karad, Maharashtra.",
         image: D.images.productsHero
@@ -1249,7 +1249,7 @@
 
     return `<div data-testid="raisin-plant-page">
       ${pageHero({
-        eyebrowText: "SYS.REF // FLAGSHIP · TURNKEY PLANTS",
+        eyebrowText: "FLAGSHIP · TURNKEY PLANTS",
         title: "Complete Raisin Processing Plants.",
         sub: "From raw raisin feeding to final grading and collection — a fully integrated processing line engineered, manufactured and automated by Vertex Groups: feeding, cap steaming, de-stemming, cleaning, dual aspiration, sizing, color sorting and recycling.",
         image: D.images.raisinHero,
@@ -1296,7 +1296,7 @@
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             ${sectionHeading({
-              eyebrowText: "SYS.REF // PROCESS",
+              eyebrowText: "PROCESS",
               title: "The Raisin Processing Workflow.",
               sub: "Ten coordinated stages take raw raisins from the feed hopper to export-grade graded output — with rejected material automatically recycled for re-sorting."
             })}
@@ -1355,7 +1355,7 @@
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           ${sectionHeading({
             light: true,
-            eyebrowText: "SYS.REF // SPECIFICATIONS",
+            eyebrowText: "SPECIFICATIONS",
             title: "Line Machinery — Key Specifications.",
             sub: "Published specifications from the Vertex Groups raisin machinery panels. Plant-level capacities and layouts are customized per project."
           })}
@@ -1399,7 +1399,7 @@
     const list = getProducts().filter((p) => p.division === foodTab);
     return `<div data-testid="food-processing-page">
       ${pageHero({
-        eyebrowText: "SYS.REF // FOOD PROCESSING",
+        eyebrowText: "FOOD PROCESSING",
         title: "Food Processing Solutions.",
         sub: "Complete plants and machinery for fruit, vegetable and dry fruit processing — raisin processing lines, mango pulp, tomato ketchup, potato chips, jaggery, washing, cutting, dehydration, grading and conveying.",
         image: D.images.foodHero
@@ -1450,7 +1450,7 @@
     const fabProducts = getProducts().filter((p) => p.division === "fabrication");
     return `<div data-testid="fabrication-page">
       ${pageHero({
-        eyebrowText: "SYS.REF // FABRICATION & ENGINEERING",
+        eyebrowText: "FABRICATION & ENGINEERING",
         title: "Fabrication & Engineering.",
         sub: "CNC fiber laser cutting, press brake bending, sheet metal fabrication, stainless steel and mild steel manufacturing, and custom engineering — precision metalwork under one roof.",
         image: D.images.fabHero
@@ -1521,7 +1521,7 @@
     const infraIcons = ["scan", "cog", "flame", "wrench", "square-check-big", "drafting-compass"];
     return `<div data-testid="infrastructure-page">
       ${pageHero({
-        eyebrowText: "SYS.REF // INFRASTRUCTURE",
+        eyebrowText: "INFRASTRUCTURE",
         title: "Infrastructure & Manufacturing Capabilities.",
         sub: "Cutting, bending, welding, assembly and inspection — an integrated manufacturing setup in Karad, Maharashtra built for machinery and industrial fabrication.",
         image: D.images.aboutHero
@@ -1619,7 +1619,7 @@
 
     return `<div data-testid="projects-page">
       ${pageHero({
-        eyebrowText: "SYS.REF // PORTFOLIO",
+        eyebrowText: "PORTFOLIO",
         title: "Projects & Gallery.",
         sub: "Our engineering experience — built on real industrial projects. Raisin processing plants, food processing machinery, fabrication and laser cutting work from the Vertex Groups shop floor and the Technotech Engineers legacy portfolio.",
         image: D.images.legacyBay
@@ -1729,7 +1729,7 @@
 
     return `<div data-testid="contact-page">
       ${pageHero({
-        eyebrowText: "SYS.REF // CONTACT",
+        eyebrowText: "CONTACT",
         title: "Let's Engineer Your Next Plant.",
         sub: "Share your machinery, plant or fabrication requirement — our engineering team responds with a technical discussion and quotation."
       })}
@@ -2506,7 +2506,7 @@
       });
     });
 
-    // Contact / Enquiry form
+    // Contact / Enquiry form -> delivers to notification_email (vertexgroups0912@gmail.com) via FormSubmit + local backup
     const eqForm = document.getElementById("enquiry-form");
     if (eqForm) {
       const fileInput = document.getElementById("eq-file");
@@ -2517,7 +2517,7 @@
           fileLabel.innerHTML = `<span class="font-medium text-navy">${esc(f.name)}</span>`;
         }
       });
-      eqForm.addEventListener("submit", (e) => {
+      eqForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("eq-name").value.trim();
         const company = document.getElementById("eq-company").value.trim();
@@ -2541,10 +2541,23 @@
         else setErr("eq-mobile", "");
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr("eq-email", "Enter a valid email address"); valid = false; } else setErr("eq-email", "");
         if (!req) { setErr("eq-req", "Please briefly describe your requirement"); valid = false; } else setErr("eq-req", "");
+        if (file && file.size > 10 * 1024 * 1024) {
+          showToast("Drawing / reference file must be 10 MB or smaller.", "error");
+          valid = false;
+        }
 
         if (!valid) return;
 
+        const submitBtn = eqForm.querySelector('[type="submit"]');
         const eqType = eqForm.getAttribute("data-eq-type") || "enquiry";
+        const origBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `${I.svg("send", 14)} Sending…`;
+        }
+
+        const settings = getSettings();
+        const targetEmail = settings.notification_email || settings.contact_email || "vertexgroups0912@gmail.com";
         const entry = {
           id: "eq-" + Date.now(),
           name,
@@ -2562,17 +2575,68 @@
         const all = getEnquiries();
         all.unshift(entry);
         saveEnquiries(all);
-        showToast("Enquiry submitted. Recorded in local admin portal.");
+
+        let emailed = false;
+        if (!IS_FILE) {
+          try {
+            const fd = new FormData();
+            fd.append("_subject", `New ${eqType === "quote" ? "Quote Request" : "Enquiry"} — ${interest || "Vertex Groups"} (${name})`);
+            fd.append("_template", "table");
+            fd.append("_captcha", "false");
+            if (email) fd.append("_replyto", email);
+            fd.append("Name", name);
+            fd.append("Company", company || "—");
+            fd.append("Mobile", mobile);
+            fd.append("Email", email || "—");
+            fd.append("Product_Service", interest || "General Enquiry");
+            fd.append("Enquiry_Type", eqType.toUpperCase());
+            fd.append("Requirements", req);
+            if (file) fd.append("attachment", file, file.name);
+
+            const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+              method: "POST",
+              headers: { Accept: "application/json" },
+              body: fd
+            });
+            if (res.ok) {
+              const data = await res.json().catch(() => ({}));
+              emailed = data.success === "true" || data.success === true || res.ok;
+            }
+          } catch {
+            emailed = false;
+          }
+        }
+
+        const mailtoSubject = encodeURIComponent(`${eqType === "quote" ? "Quote Request" : "Enquiry"}: ${interest || "Vertex Groups Machinery"} — ${name}`);
+        const mailtoBody = encodeURIComponent(
+          `Name: ${name}\nCompany: ${company || "-"}\nMobile: ${mobile}\nEmail: ${email || "-"}\nProduct / Service: ${interest || "-"}\n\nRequirements:\n${req}` +
+          (file ? `\n\n(Attached file selected: ${file.name} — please attach it if sending via your email app)` : "")
+        );
+        const mailtoHref = `mailto:${encodeURIComponent(targetEmail)}?subject=${mailtoSubject}&body=${mailtoBody}`;
+        const waHref = `https://wa.me/${encodeURIComponent(settings.whatsapp_number)}?text=${mailtoBody}`;
+
+        if (emailed) {
+          showToast(`Quote request sent to ${targetEmail}.`);
+        } else {
+          showToast("Enquiry recorded. Use the email or WhatsApp button if offline.", "info");
+        }
 
         const wrap = document.getElementById("enquiry-form-container");
         if (wrap) {
           wrap.innerHTML = `<div class="border p-8 sm:p-10 text-center bg-white border-steel" data-testid="enquiry-success">
             ${I.svg("circle-check", 44, "mx-auto text-emerald-500")}
             <h3 class="mt-4 font-display font-bold text-xl text-navy">Enquiry Received</h3>
-            <p class="mt-2 text-sm text-slate-600">Thank you, ${esc(name.split(" ")[0])}. Your ${eqType === "quote" ? "quote request" : "enquiry"} has been recorded and our engineering team will reach out shortly.</p>
-            <button type="button" id="enquiry-new-btn" data-testid="enquiry-new-btn" class="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-6 py-3 border border-royal text-royal hover:bg-royal hover:text-white transition-colors">Submit Another Enquiry</button>
+            <p class="mt-2 text-sm text-slate-600">Thank you, ${esc(name.split(" ")[0])}. Your ${eqType === "quote" ? "quote request" : "enquiry"} has been ${emailed ? `sent to <strong class="text-navy">${esc(targetEmail)}</strong>` : "recorded"} and our engineering team will reach out shortly.</p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href="${esc(mailtoHref)}" class="inline-flex items-center gap-2 bg-navy text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-5 py-3 hover:bg-royal transition-colors">${I.svg("mail", 14)} Open in Email App</a>
+              <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-[#128C4A] text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-5 py-3 hover:bg-[#0d7a3f] transition-colors">${I.svg("message-circle", 14)} Send via WhatsApp</a>
+              <button type="button" id="enquiry-new-btn" data-testid="enquiry-new-btn" class="font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-6 py-3 border border-royal text-royal hover:bg-royal hover:text-white transition-colors">Submit Another Enquiry</button>
+            </div>
           </div>`;
           document.getElementById("enquiry-new-btn")?.addEventListener("click", () => renderApp());
+        } else if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origBtnHtml;
         }
       });
     }
