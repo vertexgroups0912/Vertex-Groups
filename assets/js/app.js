@@ -2213,6 +2213,7 @@
       { key: "contact_phone", label: "Contact Phone", hint: "Displayed across the website (header, footer, contact page)" },
       { key: "contact_email", label: "Business Email", hint: "Displayed on contact page and footer" },
       { key: "notification_email", label: "Enquiry Notification Email", hint: "New website enquiries are emailed to this inbox" },
+      { key: "web3forms_key", label: "Web3Forms Access Key (Optional Fast Mail)", hint: "Free key from web3forms.com for instant <1s email delivery without FormSubmit delays" },
       { key: "whatsapp_number", label: "WhatsApp Number", hint: "Country code + number, digits only (e.g. 918080275383)" },
       { key: "address", label: "Factory Address", hint: "Displayed on the contact page and footer" },
       { key: "maps_query", label: "Google Maps Location Query", hint: "Used for the embedded map (e.g. Koparde Haweli, Karad, Maharashtra)" }
@@ -2577,13 +2578,55 @@
         all.unshift(entry);
         saveEnquiries(all);
 
-        let emailed = false;
-        let needsActivation = false;
-        let serverMsg = "";
-        if (!IS_FILE) {
+        const mailtoSubject = encodeURIComponent(`${eqType === "quote" ? "Quote Request" : "Enquiry"}: ${interest || "Vertex Groups Machinery"} — ${name}`);
+        const mailtoBody = encodeURIComponent(
+          `Name: ${name}\nCompany: ${company || "-"}\nMobile: ${mobile}\nEmail: ${email || "-"}\nProduct / Service: ${interest || "-"}\n\nRequirements:\n${req}` +
+          (file ? `\n\n(Attached file selected: ${file.name} — please attach it if sending via your email app)` : "")
+        );
+        const mailtoHref = `mailto:${encodeURIComponent(targetEmail)}?subject=${mailtoSubject}&body=${mailtoBody}`;
+        const waHref = `https://wa.me/${encodeURIComponent(settings.whatsapp_number)}?text=${mailtoBody}`;
+
+        const subjectLine = `New ${eqType === "quote" ? "Quote Request" : "Enquiry"} — ${interest || "Vertex Groups"} (${name})`;
+        const web3Key = (settings.web3forms_key || "").trim();
+
+        const sendMailAsync = async () => {
+          if (IS_FILE) {
+            return {
+              emailed: false,
+              needsActivation: false,
+              serverMsg: "Email auto-delivery works on the live website (https://www.vertexgroups.co.in), not when opened as a local file."
+            };
+          }
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timerId = ctrl ? setTimeout(() => ctrl.abort(), 45000) : null;
           try {
+            if (web3Key && !file) {
+              const res = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                keepalive: true,
+                signal: ctrl ? ctrl.signal : undefined,
+                body: JSON.stringify({
+                  access_key: web3Key,
+                  subject: subjectLine,
+                  from_name: "Vertex Groups Website",
+                  replyto: email || undefined,
+                  Name: name,
+                  Company: company || "—",
+                  Mobile: mobile,
+                  Email: email || "—",
+                  Product_Service: interest || "General Enquiry",
+                  Enquiry_Type: eqType.toUpperCase(),
+                  Requirements: req
+                })
+              });
+              const data = await res.json().catch(() => ({}));
+              const ok = res.ok && (data.success === true || data.success === "true");
+              return { emailed: ok, needsActivation: false, serverMsg: typeof data.message === "string" ? data.message : "" };
+            }
+
             const fd = new FormData();
-            fd.append("_subject", `New ${eqType === "quote" ? "Quote Request" : "Enquiry"} — ${interest || "Vertex Groups"} (${name})`);
+            fd.append("_subject", subjectLine);
             fd.append("_template", "table");
             fd.append("_captcha", "false");
             fd.append("_honey", "");
@@ -2601,46 +2644,52 @@
             const res = await fetch(`https://formsubmit.co/ajax/${targetEmail}`, {
               method: "POST",
               headers: { Accept: "application/json" },
+              keepalive: !file,
+              signal: ctrl ? ctrl.signal : undefined,
               body: fd
             });
             const data = await res.json().catch(() => ({}));
-            serverMsg = typeof data.message === "string" ? data.message : "";
-            emailed = res.ok && (data.success === "true" || data.success === true);
-            needsActivation = !emailed && /activat/i.test(serverMsg);
+            const msg = typeof data.message === "string" ? data.message : "";
+            const ok = res.ok && (data.success === "true" || data.success === true);
+            return { emailed: ok, needsActivation: !ok && /activat/i.test(msg), serverMsg: msg };
           } catch (err) {
-            emailed = false;
-            serverMsg = err && err.message ? err.message : "Network error while contacting mail service.";
+            const timedOut = err && err.name === "AbortError";
+            return {
+              emailed: false,
+              needsActivation: false,
+              serverMsg: timedOut ? "Mail server took too long to reply." : (err && err.message ? err.message : "Network error while contacting mail service.")
+            };
+          } finally {
+            if (timerId) clearTimeout(timerId);
           }
-        } else {
-          serverMsg = "Email auto-delivery works on the live website (https://www.vertexgroups.co.in), not when opened as a local file.";
-        }
+        };
 
-        const mailtoSubject = encodeURIComponent(`${eqType === "quote" ? "Quote Request" : "Enquiry"}: ${interest || "Vertex Groups Machinery"} — ${name}`);
-        const mailtoBody = encodeURIComponent(
-          `Name: ${name}\nCompany: ${company || "-"}\nMobile: ${mobile}\nEmail: ${email || "-"}\nProduct / Service: ${interest || "-"}\n\nRequirements:\n${req}` +
-          (file ? `\n\n(Attached file selected: ${file.name} — please attach it if sending via your email app)` : "")
-        );
-        const mailtoHref = `mailto:${encodeURIComponent(targetEmail)}?subject=${mailtoSubject}&body=${mailtoBody}`;
-        const waHref = `https://wa.me/${encodeURIComponent(settings.whatsapp_number)}?text=${mailtoBody}`;
+        const renderResultCard = (wrapEl, state) => {
+          const isSent = state.emailed;
+          const isPending = state.pending;
+          const isAct = state.needsActivation;
+          const iconName = isSent ? "circle-check" : isPending ? "clock" : "mail";
+          const iconColor = isSent ? "text-emerald-500" : isPending ? "text-royal" : "text-amber-500";
+          const title = isSent
+            ? "Enquiry Received"
+            : isPending
+            ? "Enquiry Recorded — Sending Email…"
+            : isAct
+            ? "Email Activation Required (One-Time)"
+            : "Enquiry Recorded";
+          const firstName = esc(name.split(" ")[0]);
+          const kindLabel = eqType === "quote" ? "quote request" : "enquiry";
+          const statusNote = isSent
+            ? `Thank you, ${firstName}. Your ${kindLabel} has been sent to <strong class="text-navy">${esc(targetEmail)}</strong> and our engineering team will reach out shortly.`
+            : isPending
+            ? `Thank you, ${firstName}. Your ${kindLabel} is saved and currently delivering to <strong class="text-navy">${esc(targetEmail)}</strong> in the background. You can wait a moment for confirmation or send instantly via WhatsApp / Email below.`
+            : isAct
+            ? `One-time setup needed: FormSubmit has sent an <strong class="text-navy">Activate Form</strong> email to <strong class="text-navy">${esc(targetEmail)}</strong>. Check <strong>Inbox, Spam, and Promotions</strong> and click that activation link once to unlock automatic email delivery.`
+            : `Thank you, ${firstName}. Your ${kindLabel} was recorded, but automatic email delivery did not complete${state.serverMsg ? ` (${esc(state.serverMsg)})` : ""}. Please click below to send via Email App or WhatsApp.`;
 
-        if (emailed) {
-          showToast(`Quote request sent to ${targetEmail}.`);
-        } else if (needsActivation) {
-          showToast(`Activation email sent to ${targetEmail}. Check Inbox & Spam to activate form.`, "info");
-        } else {
-          showToast("Enquiry saved locally. Use Email App or WhatsApp below to send.", "info");
-        }
-
-        const wrap = document.getElementById("enquiry-form-container");
-        if (wrap) {
-          const statusNote = emailed
-            ? `Thank you, ${esc(name.split(" ")[0])}. Your ${eqType === "quote" ? "quote request" : "enquiry"} has been sent to <strong class="text-navy">${esc(targetEmail)}</strong> and our engineering team will reach out shortly.`
-            : needsActivation
-            ? `One-time setup needed: FormSubmit has sent an <strong class="text-navy">Activate Form</strong> email to <strong class="text-navy">${esc(targetEmail)}</strong>. Please check your <strong>Inbox, Spam, and Promotions</strong> folders and click that activation link once to unlock instant email delivery.`
-            : `Thank you, ${esc(name.split(" ")[0])}. Your ${eqType === "quote" ? "quote request" : "enquiry"} was recorded, but automatic email delivery did not complete${serverMsg ? ` (${esc(serverMsg)})` : ""}. Please click below to send via Email App or WhatsApp.`;
-          wrap.innerHTML = `<div class="border p-8 sm:p-10 text-center bg-white border-steel" data-testid="enquiry-success">
-            ${I.svg(emailed ? "circle-check" : "mail", 44, emailed ? "mx-auto text-emerald-500" : "mx-auto text-amber-500")}
-            <h3 class="mt-4 font-display font-bold text-xl text-navy">${emailed ? "Enquiry Received" : needsActivation ? "Email Activation Required (One-Time)" : "Enquiry Recorded"}</h3>
+          wrapEl.innerHTML = `<div class="border p-8 sm:p-10 text-center bg-white border-steel" data-testid="enquiry-success">
+            ${I.svg(iconName, 44, `mx-auto ${iconColor}`)}
+            <h3 class="mt-4 font-display font-bold text-xl text-navy">${title}</h3>
             <p class="mt-2 text-sm text-slate-600 leading-relaxed">${statusNote}</p>
             <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a href="${esc(mailtoHref)}" class="inline-flex items-center gap-2 bg-navy text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-5 py-3 hover:bg-royal transition-colors">${I.svg("mail", 14)} Open in Email App</a>
@@ -2649,9 +2698,46 @@
             </div>
           </div>`;
           document.getElementById("enquiry-new-btn")?.addEventListener("click", () => renderApp());
-        } else if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = origBtnHtml;
+        };
+
+        const sendPromise = sendMailAsync();
+        const quick = await Promise.race([
+          sendPromise.then((res) => ({ finished: true, ...res })),
+          new Promise((resolve) => setTimeout(() => resolve({ finished: false }), 2000))
+        ]);
+
+        const wrap = document.getElementById("enquiry-form-container");
+        if (quick.finished) {
+          if (quick.emailed) {
+            showToast(`Quote request sent to ${targetEmail}.`);
+          } else if (quick.needsActivation) {
+            showToast(`Activation email sent to ${targetEmail}. Check Inbox & Spam.`, "info");
+          } else {
+            showToast("Enquiry saved. Use Email App or WhatsApp below to send.", "info");
+          }
+          if (wrap) {
+            renderResultCard(wrap, quick);
+          } else if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnHtml;
+          }
+        } else {
+          showToast("Enquiry saved — completing email delivery in background…", "info");
+          if (wrap) {
+            renderResultCard(wrap, { emailed: false, pending: true, needsActivation: false, serverMsg: "" });
+            sendPromise.then((finalRes) => {
+              if (!document.body.contains(wrap)) return;
+              renderResultCard(wrap, finalRes);
+              if (finalRes.emailed) {
+                showToast(`Quote request sent to ${targetEmail}.`);
+              } else if (finalRes.needsActivation) {
+                showToast(`Activation email sent to ${targetEmail}. Check Inbox & Spam.`, "info");
+              }
+            });
+          } else if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnHtml;
+          }
         }
       });
     }
@@ -2844,6 +2930,7 @@
         contact_phone: document.getElementById("set-contact_phone").value.trim(),
         contact_email: document.getElementById("set-contact_email").value.trim(),
         notification_email: document.getElementById("set-notification_email").value.trim(),
+        web3forms_key: (document.getElementById("set-web3forms_key")?.value || "").trim(),
         whatsapp_number: document.getElementById("set-whatsapp_number").value.trim(),
         address: document.getElementById("set-address").value.trim(),
         maps_query: document.getElementById("set-maps_query").value.trim()

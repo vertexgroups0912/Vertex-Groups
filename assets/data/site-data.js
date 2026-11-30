@@ -4,7 +4,7 @@ window.VERTEX_DATA = {
   domain: "vertexgroups.co.in",
   legacyBrand: "Technotech Engineers",
   legacyNote: "Vertex Groups builds on the industrial machinery experience, capabilities and previous project portfolio of Technotech Engineers. Projects marked as legacy were executed under the Technotech Engineers name and are presented here as part of the group's engineering experience.",
-  defaultSettings: {"contact_phone":"+91 80802 75383","contact_email":"vertexgroups0912@gmail.com","address":"M No. 1864, at Post Koparde Haweli, Karad, Maharashtra, India","whatsapp_number":"918080275383","maps_query":"Koparde Haweli, Karad, Maharashtra, India","notification_email":"vertexgroups0912@gmail.com"},
+  defaultSettings: {"contact_phone":"+91 80802 75383","contact_email":"vertexgroups0912@gmail.com","address":"M No. 1864, at Post Koparde Haweli, Karad, Maharashtra, India","whatsapp_number":"918080275383","maps_query":"Koparde Haweli, Karad, Maharashtra, India","notification_email":"vertexgroups0912@gmail.com","web3forms_key":""},
   images: {
   "heroLaser": "assets/images/unsplash-photo-1764114235896-034c8772de01.jpg",
   "ssTank": "assets/images/pexels-2760286.jpeg",
