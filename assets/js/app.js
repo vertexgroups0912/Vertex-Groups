@@ -2951,6 +2951,7 @@
 
     if (pathname === "/admin/login") {
       root.innerHTML = renderAdminLogin();
+      root.style.visibility = "visible";
       attachEvents(pathname);
       window.scrollTo(0, 0);
       return;
@@ -2958,6 +2959,7 @@
 
     if (isAdmin) {
       root.innerHTML = renderAdminShell(pathname);
+      root.style.visibility = "visible";
       attachEvents(pathname);
       window.scrollTo(0, 0);
       return;
@@ -2985,6 +2987,7 @@
       ${renderWhatsAppFloat(settings)}
     </div>`;
 
+    root.style.visibility = "visible";
     window.scrollTo({ top: 0, behavior: "instant" });
     attachEvents(pathname);
     requestAnimationFrame(() => bindScrollAnimations());
