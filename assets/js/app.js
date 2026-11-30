@@ -1787,7 +1787,7 @@
           </div>
 
           <div class="lg:col-span-7 reveal-block" style="--reveal-delay: 0.08s" id="enquiry-form-container">
-            <form id="enquiry-form" data-eq-type="${esc(eqType)}" data-prod-slug="${esc(prodSlug)}" class="border p-6 sm:p-8 bg-white border-steel" data-testid="enquiry-form" novalidate>
+            <form id="enquiry-form" data-eq-type="${esc(eqType)}" data-prod-slug="${esc(prodSlug)}" enctype="multipart/form-data" class="border p-6 sm:p-8 bg-white border-steel" data-testid="enquiry-form" novalidate>
               <div class="flex items-center justify-between gap-3 pb-5 border-b border-steel/60 mb-6">
                 <div>
                   <h3 class="font-display font-bold text-lg text-navy">${eqType === "quote" ? "Request a Quote" : "Send an Enquiry"}</h3>
@@ -2557,7 +2557,8 @@
         }
 
         const settings = getSettings();
-        const targetEmail = settings.notification_email || settings.contact_email || "vertexgroups0912@gmail.com";
+        const rawTargetEmail = (settings.notification_email || settings.contact_email || "vertexgroups0912@gmail.com").trim();
+        const targetEmail = rawTargetEmail.replace(/@gmaill\.com$/i, "@gmail.com");
         const entry = {
           id: "eq-" + Date.now(),
           name,
@@ -2577,12 +2578,16 @@
         saveEnquiries(all);
 
         let emailed = false;
+        let needsActivation = false;
+        let serverMsg = "";
         if (!IS_FILE) {
           try {
             const fd = new FormData();
             fd.append("_subject", `New ${eqType === "quote" ? "Quote Request" : "Enquiry"} — ${interest || "Vertex Groups"} (${name})`);
             fd.append("_template", "table");
             fd.append("_captcha", "false");
+            fd.append("_honey", "");
+            fd.append("_url", window.location.href);
             if (email) fd.append("_replyto", email);
             fd.append("Name", name);
             fd.append("Company", company || "—");
@@ -2593,18 +2598,21 @@
             fd.append("Requirements", req);
             if (file) fd.append("attachment", file, file.name);
 
-            const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+            const res = await fetch(`https://formsubmit.co/ajax/${targetEmail}`, {
               method: "POST",
               headers: { Accept: "application/json" },
               body: fd
             });
-            if (res.ok) {
-              const data = await res.json().catch(() => ({}));
-              emailed = data.success === "true" || data.success === true || res.ok;
-            }
-          } catch {
+            const data = await res.json().catch(() => ({}));
+            serverMsg = typeof data.message === "string" ? data.message : "";
+            emailed = res.ok && (data.success === "true" || data.success === true);
+            needsActivation = !emailed && /activat/i.test(serverMsg);
+          } catch (err) {
             emailed = false;
+            serverMsg = err && err.message ? err.message : "Network error while contacting mail service.";
           }
+        } else {
+          serverMsg = "Email auto-delivery works on the live website (https://www.vertexgroups.co.in), not when opened as a local file.";
         }
 
         const mailtoSubject = encodeURIComponent(`${eqType === "quote" ? "Quote Request" : "Enquiry"}: ${interest || "Vertex Groups Machinery"} — ${name}`);
@@ -2617,16 +2625,23 @@
 
         if (emailed) {
           showToast(`Quote request sent to ${targetEmail}.`);
+        } else if (needsActivation) {
+          showToast(`Activation email sent to ${targetEmail}. Check Inbox & Spam to activate form.`, "info");
         } else {
-          showToast("Enquiry recorded. Use the email or WhatsApp button if offline.", "info");
+          showToast("Enquiry saved locally. Use Email App or WhatsApp below to send.", "info");
         }
 
         const wrap = document.getElementById("enquiry-form-container");
         if (wrap) {
+          const statusNote = emailed
+            ? `Thank you, ${esc(name.split(" ")[0])}. Your ${eqType === "quote" ? "quote request" : "enquiry"} has been sent to <strong class="text-navy">${esc(targetEmail)}</strong> and our engineering team will reach out shortly.`
+            : needsActivation
+            ? `One-time setup needed: FormSubmit has sent an <strong class="text-navy">Activate Form</strong> email to <strong class="text-navy">${esc(targetEmail)}</strong>. Please check your <strong>Inbox, Spam, and Promotions</strong> folders and click that activation link once to unlock instant email delivery.`
+            : `Thank you, ${esc(name.split(" ")[0])}. Your ${eqType === "quote" ? "quote request" : "enquiry"} was recorded, but automatic email delivery did not complete${serverMsg ? ` (${esc(serverMsg)})` : ""}. Please click below to send via Email App or WhatsApp.`;
           wrap.innerHTML = `<div class="border p-8 sm:p-10 text-center bg-white border-steel" data-testid="enquiry-success">
-            ${I.svg("circle-check", 44, "mx-auto text-emerald-500")}
-            <h3 class="mt-4 font-display font-bold text-xl text-navy">Enquiry Received</h3>
-            <p class="mt-2 text-sm text-slate-600">Thank you, ${esc(name.split(" ")[0])}. Your ${eqType === "quote" ? "quote request" : "enquiry"} has been ${emailed ? `sent to <strong class="text-navy">${esc(targetEmail)}</strong>` : "recorded"} and our engineering team will reach out shortly.</p>
+            ${I.svg(emailed ? "circle-check" : "mail", 44, emailed ? "mx-auto text-emerald-500" : "mx-auto text-amber-500")}
+            <h3 class="mt-4 font-display font-bold text-xl text-navy">${emailed ? "Enquiry Received" : needsActivation ? "Email Activation Required (One-Time)" : "Enquiry Recorded"}</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">${statusNote}</p>
             <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a href="${esc(mailtoHref)}" class="inline-flex items-center gap-2 bg-navy text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-5 py-3 hover:bg-royal transition-colors">${I.svg("mail", 14)} Open in Email App</a>
               <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-[#128C4A] text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-5 py-3 hover:bg-[#0d7a3f] transition-colors">${I.svg("message-circle", 14)} Send via WhatsApp</a>
