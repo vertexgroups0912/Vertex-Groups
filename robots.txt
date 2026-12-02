@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin/
 
-Sitemap: https://vertexgroups.co.in/sitemap.xml
+Sitemap: https://www.vertexgroups.co.in/sitemap.xml

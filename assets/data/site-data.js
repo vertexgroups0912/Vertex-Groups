@@ -1,7 +1,8 @@
 // Vertex Groups Corporate Website — Complete Extracted Data & Local Asset References
 window.VERTEX_DATA = {
   tagline: "Engineering Precision. Building Possibilities.",
-  domain: "vertexgroups.co.in",
+  domain: "www.vertexgroups.co.in",
+  canonicalOrigin: "https://www.vertexgroups.co.in",
   legacyBrand: "Technotech Engineers",
   legacyNote: "Vertex Groups builds on the industrial machinery experience, capabilities and previous project portfolio of Technotech Engineers. Projects marked as legacy were executed under the Technotech Engineers name and are presented here as part of the group's engineering experience.",
   defaultSettings: {"contact_phone":"+91 80802 75383","contact_email":"vertexgroups0912@gmail.com","address":"M No. 1864, at Post Koparde Haweli, Karad, Maharashtra, India","whatsapp_number":"918080275383","maps_query":"Koparde Haweli, Karad, Maharashtra, India","notification_email":"vertexgroups0912@gmail.com","web3forms_key":""},
@@ -59,7 +60,7 @@ window.VERTEX_DATA = {
       num: "01",
       title: "Food Processing Machinery",
       desc: "Complete processing plants and machinery for mango pulp, tomato ketchup, potato chips, jaggery, fruit and vegetable lines \u2014 built for hygienic, food-grade performance.",
-      link: "#/food-processing-solutions",
+      link: "/food-processing-solutions",
       image: "assets/images/pexels-36823725.jpeg"
     },
     {
@@ -67,7 +68,7 @@ window.VERTEX_DATA = {
       num: "02",
       title: "Raisin Processing Plants",
       desc: "Turnkey raisin processing lines \u2014 feeding, cap steaming, de-stemming, cleaning, aspiration, sizing, color sorting and recycling \u2014 engineered as one integrated system.",
-      link: "#/raisin-processing-plant",
+      link: "/raisin-processing-plant",
       image: "assets/images/pexels-6086004.jpeg"
     },
     {
@@ -75,7 +76,7 @@ window.VERTEX_DATA = {
       num: "03",
       title: "Industrial Fabrication",
       desc: "Structural and sheet metal fabrication in stainless steel and mild steel \u2014 machine frames, enclosures, platforms, tanks and custom fabricated assemblies.",
-      link: "#/fabrication",
+      link: "/fabrication",
       image: "assets/images/unsplash-photo-1641893823219-38b433f736c0.jpg"
     },
     {
@@ -83,7 +84,7 @@ window.VERTEX_DATA = {
       num: "04",
       title: "Laser Cutting & Sheet Metal Processing",
       desc: "CNC fiber laser cutting for stainless steel and mild steel \u2014 precision profile cutting, customized components and sheet metal parts.",
-      link: "#/services/fiber-laser-cutting",
+      link: "/services/fiber-laser-cutting",
       image: "assets/images/pexels-29988985.jpeg"
     },
     {
@@ -91,7 +92,7 @@ window.VERTEX_DATA = {
       num: "05",
       title: "CNC Bending",
       desc: "CNC hydraulic press brake bending for panels, enclosures, brackets and customized bends with repeatable precision.",
-      link: "#/services/cnc-press-brake-bending",
+      link: "/services/cnc-press-brake-bending",
       image: "assets/images/unsplash-photo-1695603414636-987030c7a890.jpg"
     },
     {
@@ -99,7 +100,7 @@ window.VERTEX_DATA = {
       num: "06",
       title: "Stainless Steel & Mild Steel Manufacturing",
       desc: "SS 304 food-grade equipment, tanks and vessels, plus robust mild steel structures, platforms and machine frames.",
-      link: "#/services/stainless-steel-fabrication",
+      link: "/services/stainless-steel-fabrication",
       image: "assets/images/pexels-2760286.jpeg"
     },
     {
@@ -107,7 +108,7 @@ window.VERTEX_DATA = {
       num: "07",
       title: "Customized Industrial Equipment",
       desc: "Special-purpose machinery, mechanical assemblies and customized equipment developed from your drawings and process requirements.",
-      link: "#/services/custom-engineering",
+      link: "/services/custom-engineering",
       image: "assets/images/unsplash-photo-1513828646384-e4d8ec30d2bb.jpg"
     }
   ],
@@ -239,5 +240,93 @@ window.VERTEX_DATA = {
       q: "How can I request a machinery quotation or submit a CAD/DXF drawing?",
       a: "You can submit your requirements or upload CAD/DXF/PDF/DWG drawings (up to 10 MB) directly on our Contact Us page, call us at +91 80802 75383, email vertexgroups0912@gmail.com, or message us via the WhatsApp Enquiry button."
     }
-  ]
+  ],
+  seoPages: {
+    "/": {
+      title: "Vertex Groups | Raisin & Food Processing Machinery Manufacturer",
+      description: "Vertex Groups, Karad, Maharashtra manufactures turnkey raisin plants, food processing machinery, SS storage tanks, fiber laser cutting & CNC bending solutions."
+    },
+    "/about": {
+      title: "About Vertex Groups | Machinery & Fabrication, Karad India",
+      description: "Industrial machinery and fabrication firm in Karad, Maharashtra building raisin plants, food machinery & custom engineering on Technotech Engineers' legacy."
+    },
+    "/products": {
+      title: "Machinery & Fabrication Catalogue | Vertex Groups Karad India",
+      description: "Explore 46 industrial machines by Vertex Groups: raisin lines, mango pulp, tomato ketchup, potato chips, jaggery plants, SS tanks, conveyors & fabrication."
+    },
+    "/raisin-processing-plant": {
+      title: "Raisin Processing Plant Manufacturer India | Vertex Groups",
+      description: "Turnkey 0.5-2.5 TPH raisin processing plants in India by Vertex Groups, Karad: cap steamer, dual aspiration, sizer, Sortex integration & 21.5 HP VFD control."
+    },
+    "/food-processing-solutions": {
+      title: "Food Processing Machinery Manufacturer India | Vertex Groups",
+      description: "Turnkey food processing plants in India by Vertex Groups: mango pulp, tomato ketchup, potato chips, jaggery, washing, cutting, dehydration & SS 304 systems."
+    },
+    "/fabrication": {
+      title: "Industrial Fabrication & CNC Laser Cutting | Vertex Groups",
+      description: "Industrial fabrication in Maharashtra by Vertex Groups, Karad: 3 kW fiber laser cutting, 80-100 Ton CNC press brake bending, SS 304 & MS structural work."
+    },
+    "/infrastructure": {
+      title: "Manufacturing Infrastructure & Shop Floor | Vertex Groups",
+      description: "Explore Vertex Groups' Karad manufacturing facility: CNC fiber laser cutting, press brake bending, SS/MS welding, trial runs & dimensional quality checks."
+    },
+    "/projects": {
+      title: "Industrial Projects & Machinery Gallery | Vertex Groups",
+      description: "View Vertex Groups' industrial projects in Maharashtra: raisin plants, food processing lines, laser cutting & SS fabrication, plus Technotech Engineers legacy."
+    },
+    "/contact": {
+      title: "Contact & Request a Quote | Vertex Groups Karad India",
+      description: "Contact Vertex Groups at Koparde Haweli, Karad, Maharashtra. Call +91 80802 75383, email vertexgroups0912@gmail.com or upload CAD/DXF drawings for quotes."
+    }
+  },
+  seoProducts: {
+    "mango-pulp-processing-plant": {
+      title: "Mango Pulp Processing Plant Manufacturer India | Vertex Groups",
+      description: "Turnkey mango pulp processing plant manufacturer in India. SS 304 washing, destoning, pulping, refining & finishing lines by Vertex Groups, Karad, Maharashtra."
+    },
+    "aseptic-mango-pulp-processing-line": {
+      title: "Aseptic Mango Pulp Processing Line India | Vertex Groups",
+      description: "Export-grade aseptic mango pulp processing lines in SS 304/316 with thermal processing and CIP-ready piping by Vertex Groups, Karad, Maharashtra, India."
+    },
+    "tomato-ketchup-processing-plant": {
+      title: "Tomato Ketchup Processing Machinery India | Vertex Groups",
+      description: "Turnkey tomato ketchup and sauce processing machinery in India: SS 304 washing, pulping, refining, steam-jacketed cooking & mixing by Vertex Groups, Karad."
+    },
+    "potato-chips-processing-line": {
+      title: "Potato Chips Processing Machinery India | Vertex Groups",
+      description: "Continuous potato chips processing machinery in India by Vertex Groups, Karad: SS 304 washing, peeling, uniform slicing, dewatering & frying transfer lines."
+    },
+    "jaggery-manufacturing-plant": {
+      title: "Jaggery Plant Machinery Manufacturer India | Vertex Groups",
+      description: "Efficient jaggery plant machinery in India by Vertex Groups, Karad, Maharashtra: sugarcane juice handling, clarification, boiling pans & moulding systems."
+    },
+    "ss-storage-tanks": {
+      title: "SS304 Industrial Storage Tanks Manufacturer | Vertex Groups",
+      description: "Sanitary SS304 and SS316 industrial storage tanks for food, dairy, beverage & process plants. Custom capacities with agitators & jackets by Vertex Groups."
+    },
+    "fiber-laser-cutting": {
+      title: "Fiber Laser Cutting Services in Karad | Vertex Groups",
+      description: "CNC fiber laser cutting in Karad, Maharashtra by Vertex Groups: 3 kW (1-6 kW) 3015 bed cutting MS up to 20 mm & SS up to 12 mm from DXF/CAD drawings."
+    },
+    "cnc-press-brake-bending": {
+      title: "CNC Press Brake Bending in Maharashtra | Vertex Groups",
+      description: "80-100 Ton CNC hydraulic press brake bending in Maharashtra (2500-3200 mm length, Delem/ESA/Cybelec control) for MS, SS & aluminium parts by Vertex Groups."
+    },
+    "sheet-metal-fabrication": {
+      title: "Sheet Metal Fabrication Maharashtra | Vertex Groups Karad",
+      description: "Industrial sheet metal fabrication in Karad, Maharashtra: laser cutting, CNC bending, welding & assembly of frames, enclosures & guards by Vertex Groups."
+    },
+    "stainless-steel-fabrication": {
+      title: "Stainless Steel SS 304 Fabrication India | Vertex Groups",
+      description: "SS 304 and SS 316 stainless steel fabrication in Karad, Maharashtra: sanitary food-grade vessels, hoppers, piping, tanks & TIG/MIG welded equipment."
+    },
+    "mild-steel-fabrication": {
+      title: "Mild Steel Industrial Fabrication Karad | Vertex Groups",
+      description: "Heavy-duty mild steel structural fabrication in Karad, Maharashtra: machine frames, industrial platforms, skids & painted MS assemblies by Vertex Groups."
+    },
+    "custom-engineering": {
+      title: "Custom Engineering & Special Machinery India | Vertex Groups",
+      description: "Special-purpose machinery & custom industrial engineering in Karad, Maharashtra: concept design, in-house fabrication, assembly & commissioning support."
+    }
+  }
 };
