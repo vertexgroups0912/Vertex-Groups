@@ -1383,25 +1383,31 @@
 
   function renderRaisinPlant() {
     const raisinSeo = (D.seoPages && D.seoPages["/raisin-processing-plant"]) || {};
+    const settings = getSettings();
+    const waRaisinHref = `https://wa.me/${encodeURIComponent(settings.whatsapp_number)}?text=${encodeURIComponent("Hello Vertex Groups, I want a quotation for your Raisin Processing Plant / Machinery.")}`;
+    const raisinCanon = canonicalUrl("/raisin-processing-plant");
+    const raisinDesc = raisinSeo.description || "Turnkey 0.5-2.5 TPH raisin processing plants & machinery by Vertex Groups in Karad, Maharashtra, India: complete line, grading, sorting & Sortex integration.";
     setSeo({
-      title: raisinSeo.title || "Raisin Processing Plant Manufacturer India | Vertex Groups",
-      description: raisinSeo.description || "Turnkey 0.5-2.5 TPH raisin processing plants in India by Vertex Groups, Karad: cap steamer, dual aspiration, sizer, Sortex integration & 21.5 HP VFD control.",
-      canonical: canonicalUrl("/raisin-processing-plant"),
-      image: D.images.raisinHero,
+      title: raisinSeo.title || "Raisin Processing Machinery & Plant India | Vertex Groups",
+      description: raisinDesc,
+      canonical: raisinCanon,
+      image: D.images.raisinLineRender,
       jsonLd: {
         "@context": "https://schema.org",
         "@graph": [
+          orgJsonLd(),
           {
             "@type": "Product",
-            name: "Turnkey Raisin Processing Plant (0.5-2.5 TPH)",
+            name: "Complete Raisin Processing Plant & Machinery (0.5–2.5 TPH)",
             category: "Raisin Processing Machinery",
-            description: "10-stage automated raisin processing plant with SS 304 contact parts, cap steamer, dual aspiration system, sizer, Sortex integration, C-type recycling conveyor and 21.5 HP VFD control panel.",
-            url: canonicalUrl("/raisin-processing-plant"),
-            image: D.images.raisinLineRender,
+            description: "Complete 10-stage raisin processing line manufactured by Vertex Groups in Karad, Maharashtra, India: feed vibrator, elevator, cap steamer, de-stemming, dual aspiration system, SS 304 vibratory sizer/grader, color Sortex feeding & integration, C-type recycling conveyor, final collection conveyor, and 21.5 HP VFD control panel.",
+            url: raisinCanon,
+            image: [D.images.raisinLineRender, D.images.raisinHero],
+            material: "SS 304 Food-Grade Contact Parts & Mild Steel Structure",
             brand: { "@type": "Brand", name: "Vertex Groups" },
-            manufacturer: { "@type": "Organization", name: "Vertex Groups", url: `${SITE_ORIGIN}/` }
+            manufacturer: { "@id": `${SITE_ORIGIN}/#organization` }
           },
-          buildBreadcrumbLd([{ name: "Home", path: "/" }, { name: "Raisin Processing Plants", path: "/raisin-processing-plant" }])
+          buildBreadcrumbLd([{ name: "Home", path: "/" }, { name: "Raisin Processing Machinery & Plants", path: "/raisin-processing-plant" }])
         ]
       }
     });
@@ -1422,7 +1428,7 @@
 
     const flowDiagram = `<div class="border border-steel bg-white" data-testid="process-flow-diagram">
       <div class="border-b border-steel bg-navy px-5 py-4 flex items-center justify-between">
-        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-white font-semibold">Raisin Processing Workflow — Line Diagram <span class="text-[#6FA8DC] ml-2 hidden sm:inline">(Click any stage to inspect)</span></span>
+        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-white font-semibold">Complete Raisin Processing Line &mdash; 10-Stage Workflow <span class="text-[#6FA8DC] ml-2 hidden sm:inline">(Click any stage to inspect)</span></span>
         <span class="font-mono text-[10px] text-[#6FA8DC]">10 STAGES</span>
       </div>
       <div class="p-5 sm:p-8 bp-grid">
@@ -1448,6 +1454,7 @@
     const stageDetails = D.raisinStages.map((stage, idx) => {
       const targetSlug = stageSlugMap[stage.id];
       const matched = machines.find((m) => m.slug === targetSlug) || machines.find((m) => m.name.toLowerCase() === stage.machine.toLowerCase());
+      const topSpecs = matched ? (matched.specs || []).filter((s) => s.value && s.value !== "Available on request").slice(0, 3) : [];
       return `<div id="stage-detail-card-${stage.id}" style="--reveal-delay: ${Math.min(0.04 * idx, 0.2).toFixed(2)}s" class="grid grid-cols-1 lg:grid-cols-12 gap-0 border border-steel bg-white group reveal-block transition-colors duration-300" data-testid="stage-detail-${stage.id}">
         <div class="lg:col-span-2 bg-navy text-white p-6 flex lg:flex-col items-center lg:items-start justify-between gap-3">
           <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6FA8DC]">Stage ${String(stage.id).padStart(2, "0")}</span>
@@ -1457,15 +1464,25 @@
           <h3 class="font-display font-bold text-xl text-navy tracking-tight">${esc(stage.name)}</h3>
           <div class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-royal font-semibold">${esc(stage.machine)}</div>
           <p class="mt-4 text-sm text-slate-600 leading-relaxed">${esc(stage.desc)}</p>
+          ${topSpecs.length ? `
+            <div class="mt-4 flex flex-wrap gap-2">
+              ${topSpecs.map((s) => `<span class="border border-steel bg-lightblue/50 px-3 py-1.5 font-mono text-[10px] text-navy"><span class="text-slate-500 uppercase">${esc(s.label)}:</span> ${esc(s.value)}</span>`).join("")}
+            </div>
+          ` : ""}
           ${matched ? `
-            <a href="${esc(routeHref(productRoute(matched)))}" data-testid="stage-machine-link-${stage.id}" class="mt-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold text-royal hover:text-navy transition-colors">
-              View Machine Details ${I.svg("arrow-right", 13)}
-            </a>
+            <div class="mt-5 flex flex-wrap items-center gap-4">
+              <a href="${esc(routeHref(productRoute(matched)))}" data-testid="stage-machine-link-${stage.id}" class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold text-royal hover:text-navy transition-colors">
+                View Machine Specifications ${I.svg("arrow-right", 13)}
+              </a>
+              <a href="${esc(routeHref("/contact?type=quote&product=" + encodeURIComponent(matched.slug) + "&interest=" + encodeURIComponent(matched.name)))}" class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold text-navy hover:text-royal transition-colors">
+                Enquire Now ${I.svg("file-text", 12)}
+              </a>
+            </div>
           ` : ""}
         </div>
         <div class="lg:col-span-3 bg-lightblue/60 border-t lg:border-t-0 lg:border-l border-steel p-5 flex items-center justify-center">
           ${matched && matched.image ? `
-            <img src="${esc(matched.image)}" alt="${esc(stage.machine)} — Vertex Groups raisin processing machinery" loading="lazy" decoding="async" class="max-h-44 w-auto object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
+            <img src="${esc(matched.image)}" alt="${esc(stage.machine)} — Vertex Groups raisin processing machinery Karad Maharashtra" width="400" height="300" loading="lazy" decoding="async" class="max-h-44 w-auto object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
           ` : I.svg("zap", 40, "text-royal/30")}
         </div>
       </div>`;
@@ -1475,7 +1492,7 @@
       ${machines.map((m, idx) => `
         <a href="${esc(routeHref(productRoute(m)))}" data-testid="raisin-machine-card-${esc(m.slug)}" style="--reveal-delay: ${Math.min(0.04 * idx, 0.25).toFixed(2)}s" class="group block bg-white border border-steel hover:border-royal transition-colors h-full reveal-block">
           <div class="bg-lightblue/70 p-5 flex items-center justify-center h-48">
-            <img src="${esc(m.image)}" alt="${esc(m.name)} — raisin processing machinery by Vertex Groups" loading="lazy" decoding="async" class="max-h-40 w-auto object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
+            <img src="${esc(m.image)}" alt="${esc(m.name)} — raisin processing machinery manufacturer Karad India" width="400" height="300" loading="lazy" decoding="async" class="max-h-40 w-auto object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
           </div>
           <div class="p-4">
             <div class="font-mono text-[9px] uppercase tracking-[0.18em] text-royal">${esc(m.name.split(" ").slice(0, 2).join(" "))}</div>
@@ -1486,18 +1503,52 @@
       `).join("")}
     </div>`;
 
+    const gradingMachines = [
+      {
+        slug: "sizer",
+        eyebrow: "RAISIN GRADING MACHINE",
+        title: "Sizer (Multi-Grade Raisin Grader)",
+        desc: "Separates cleaned and color-sorted raisins into commercial sizes — 9 no., 3 no., 1 no. or Jeera — across vibrating perforated SS 304 round-hole sieve decks (Ø 8 mm, Ø 6 mm, or custom holes per requirement). Size: 8'L × 4'W × 3'H, 1 HP (2 × 0.5 HP motors).",
+        img: machines.find((m) => m.slug === "sizer")?.image || ""
+      },
+      {
+        slug: "vibratory-grader",
+        eyebrow: "RAISIN GRADING MACHINE",
+        title: "Vibratory Raisin Grader",
+        desc: "Stable multi-deck vibrating screener constructed in MS & SS 304 with perforated SS 304 screens for accurate size separation without berry damage. Dual 1 HP vibrating motors (2 nos.), 8'L × 4'W × 3'H footprint.",
+        img: machines.find((m) => m.slug === "vibratory-grader")?.image || ""
+      },
+      {
+        slug: "color-sortex-machine-integration",
+        eyebrow: "RAISIN SORTING MACHINE",
+        title: "Optical Color Sortex Integration",
+        desc: "Complete Sortex integration with a 15'L × 2.6'W × 12'H food-grade PU Color Sortex Feeding Elevator (0.5 HP) and 6'L × 2'W × 12'H C-Type Recycling Conveyor (1 HP) to eject discolored berries and recycle rejects continuously.",
+        img: machines.find((m) => m.slug === "color-sortex-machine-integration")?.image || ""
+      },
+      {
+        slug: "dual-aspiration-system",
+        eyebrow: "RAISIN CLEANING & SORTING",
+        title: "Dual Aspiration Sorting System",
+        desc: "Combined ID & FD fan aspiration system (12 HP, 8 motors, 17'L × 7'W × 13'H) with rotary airlock feeder that separates dust, leaves, stalks, stems, and lightweight unjuicy raisins prior to grading and Sortex.",
+        img: machines.find((m) => m.slug === "dual-aspiration-system")?.image || ""
+      }
+    ];
+
     return `<div data-testid="raisin-plant-page">
       ${pageHero({
-        eyebrowText: "FLAGSHIP · TURNKEY PLANTS",
-        title: "Complete Raisin Processing Plants.",
-        sub: "From raw raisin feeding to final grading and collection — a fully integrated processing line engineered, manufactured and automated by Vertex Groups: feeding, cap steaming, de-stemming, cleaning, dual aspiration, sizing, color sorting and recycling.",
+        eyebrowText: "RAISIN PROCESSING MACHINERY · KARAD, MAHARASHTRA, INDIA",
+        title: "Raisin Processing Plant & Machinery Manufacturer.",
+        sub: "Vertex Groups manufactures complete turnkey raisin processing lines (0.5–2.5 TPH) in Karad, Maharashtra, India — integrating feed vibrator, elevator, cap steamer, de-stemming, dual aspiration, SS 304 raisin grading machines, optical sorting conveyors, and central 21.5 HP VFD automation.",
         image: D.images.raisinHero,
         children: `<div class="mt-8 flex flex-wrap gap-3">
           <button type="button" id="raisin-flow-jump-btn" data-testid="raisin-flow-jump-btn" class="inline-flex items-center gap-2 bg-royal text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-6 py-3.5 border border-royal hover:bg-white hover:text-navy hover:border-white transition-colors">
             ${I.svg("arrow-down", 14)} View Process Flow
           </button>
           <a href="${esc(routeHref("/contact?type=quote&interest=Raisin%20Processing%20Plant"))}" data-testid="raisin-quote-btn" class="inline-flex items-center gap-2 border border-white/30 text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-6 py-3.5 hover:bg-white/10 transition-colors">
-            Request Plant Quote
+            ${I.svg("file-text", 14)} Request Plant Quote
+          </a>
+          <a href="${esc(waRaisinHref)}" target="_blank" rel="noopener noreferrer" data-testid="raisin-whatsapp-btn" class="inline-flex items-center gap-2 bg-[#128C4A] text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-6 py-3.5 hover:bg-[#0d7a3f] transition-colors">
+            ${I.svg("message-circle", 14)} WhatsApp Enquiry
           </a>
         </div>`
       })}
@@ -1505,15 +1556,16 @@
       <section class="bg-white border-b border-steel" data-testid="raisin-intro">
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div class="lg:col-span-5 reveal-block">
-            ${eyebrow("THE PLANT")}
-            <h2 class="mt-4 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-navy leading-tight">One Integrated Line. Ten Coordinated Stages.</h2>
-            <p class="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">Raw Material Feeding &rarr; Elevation &rarr; Cap Steaming &rarr; De-stemming &rarr; Cleaning &rarr; Aspiration &rarr; Sizing &rarr; Color Sorting &rarr; Recycling and Re-sorting &rarr; Final Collection. Every machine in the line is designed to work with the next — controlled from a single VFD-based central panel.</p>
+            ${eyebrow("MANUFACTURED IN KARAD, MAHARASHTRA")}
+            <h2 class="mt-4 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-navy leading-tight">Complete Raisin Processing Line. Ten Coordinated Stages.</h2>
+            <p class="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">Engineered at our facility in Karad, Maharashtra, India, our turnkey raisin processing machinery handles Raw Material Feeding &rarr; Elevation &rarr; Cap Steaming &rarr; De-stemming &rarr; Cleaning &rarr; Dual Aspiration &rarr; Sizing &rarr; Color Sorting &rarr; Recycling &amp; Re-sorting &rarr; Final Collection under one central VFD control panel.</p>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">Built with SS 304 food-grade contact parts, food-grade PU belts, and heavy-duty MS frames, our lines serve raisin processors across Karad, Sangli, Tasgaon, Satara, Solapur, Kolhapur, Nashik, Pune, and India.</p>
             <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-steel border border-steel text-center">
               ${[
-                ["0.5–2.5 TPH", "Plant Capacity", 2.5, " TPH", 1, "0.5–"],
-                ["20–40 HP", "Total Power (Config.)", 40, " HP", 0, "20–"],
-                ["≈70′L × 7′W × 13′H", "Plant Size (Approx.)"],
-                ["PLC / VFD", "Control System"]
+                ["0.5–2.5 TPH", "Verified Plant Capacity", 2.5, " TPH", 1, "0.5–"],
+                ["20–40 HP", "Plant Power (Config.)", 40, " HP", 0, "20–"],
+                ["≈70′L × 7′W × 13′H", "Plant Footprint (Approx.)"],
+                ["21.5 HP · 3 VFD", "Standard Line Panel"]
               ].map(([k, v, num, suffix, dec, prefix]) => `
                 <div class="bg-white px-3 py-4">
                   <div class="font-display font-extrabold text-navy text-base sm:text-lg" ${num != null ? `data-count-target="${num}" data-count-prefix="${esc(prefix || "")}" data-count-suffix="${esc(suffix || "")}" data-count-decimals="${dec || 0}"` : ""}>${esc(k)}</div>
@@ -1524,9 +1576,43 @@
           </div>
           <div class="lg:col-span-7 reveal-block" style="--reveal-delay: 0.1s">
             <div class="tick-plus border border-steel bg-lightblue/50 p-4 sm:p-6">
-              <img src="${esc(D.images.raisinLineRender)}" alt="Complete Vertex Groups raisin processing plant line — feed elevator, processing machines and grading conveyors" loading="lazy" decoding="async" class="w-full object-contain" data-testid="raisin-line-render" />
+              <img src="${esc(D.images.raisinLineRender)}" alt="Complete Vertex Groups raisin processing plant line — feed elevator, cap steamer, dual aspiration, grading and Sortex conveyors" width="1200" height="750" loading="eager" decoding="async" class="w-full object-contain" data-testid="raisin-line-render" />
             </div>
-            <p class="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">Complete raisin processing line — Vertex Groups machinery</p>
+            <p class="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">Complete raisin processing line &mdash; Vertex Groups machinery, Karad, Maharashtra</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-lightblue/40 bp-grid border-b border-steel" data-testid="raisin-grading-sorting">
+        <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          ${sectionHeading({
+            eyebrowText: "GRADING & SORTING SYSTEMS",
+            title: "Raisin Grading Machines & Optical Sorting Lines.",
+            sub: "Precision size separation, dual-fan aspiration cleaning, and continuous optical Color Sortex recycling loops built for consistent export-grade raisin quality."
+          })}
+          <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${gradingMachines.map((gm, idx) => `
+              <div class="border border-steel bg-white grid grid-cols-1 sm:grid-cols-12 overflow-hidden hover:border-royal transition-colors reveal-block" style="--reveal-delay: ${(0.06 * idx).toFixed(2)}s">
+                <div class="sm:col-span-4 bg-lightblue/70 p-4 flex items-center justify-center">
+                  ${gm.img ? `<img src="${esc(gm.img)}" alt="${esc(gm.title)} — Vertex Groups Maharashtra" width="400" height="300" loading="lazy" decoding="async" class="max-h-36 w-auto object-contain mix-blend-multiply" />` : ""}
+                </div>
+                <div class="sm:col-span-8 p-6 flex flex-col justify-between">
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-royal font-semibold">${esc(gm.eyebrow)}</div>
+                    <h3 class="mt-1.5 font-display font-bold text-lg text-navy leading-snug">${esc(gm.title)}</h3>
+                    <p class="mt-2.5 text-[13px] text-slate-600 leading-relaxed">${esc(gm.desc)}</p>
+                  </div>
+                  <div class="mt-4 flex flex-wrap gap-4">
+                    <a href="${esc(routeHref("/products/" + gm.slug))}" class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] font-semibold text-royal hover:text-navy transition-colors">
+                      Full Machine Specs ${I.svg("arrow-right", 12)}
+                    </a>
+                    <a href="${esc(routeHref("/contact?type=quote&product=" + gm.slug + "&interest=" + encodeURIComponent(gm.title)))}" class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] font-semibold text-navy hover:text-royal transition-colors">
+                      Request Quote ${I.svg("file-text", 12)}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
           </div>
         </div>
       </section>
@@ -1537,11 +1623,11 @@
             ${sectionHeading({
               eyebrowText: "PROCESS",
               title: "The Raisin Processing Workflow.",
-              sub: "Ten coordinated stages take raw raisins from the feed hopper to export-grade graded output — with rejected material automatically recycled for re-sorting."
+              sub: "Ten coordinated stages take raw raisins from the feed hopper to graded output — with rejected material automatically recycled for re-sorting."
             })}
             <div class="flex border border-steel bg-white shrink-0" data-testid="raisin-view-tabs">
               <button type="button" data-raisin-tab="flow" data-testid="raisin-tab-flow" class="px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold transition-colors ${raisinTab === "flow" ? "bg-navy text-white" : "text-navy hover:bg-lightblue"}">Process Flow</button>
-              <button type="button" data-raisin-tab="machines" data-testid="raisin-tab-machines" class="px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold transition-colors ${raisinTab === "machines" ? "bg-navy text-white" : "text-navy hover:bg-lightblue"}">Line Machines</button>
+              <button type="button" data-raisin-tab="machines" data-testid="raisin-tab-machines" class="px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold transition-colors ${raisinTab === "machines" ? "bg-navy text-white" : "text-navy hover:bg-lightblue"}">Line Machines (${machines.length})</button>
             </div>
           </div>
           <div class="mt-12" id="raisin-tab-content">
@@ -1550,19 +1636,30 @@
         </div>
       </section>
 
-      <section class="bg-white" data-testid="raisin-turnkey">
+      <section class="bg-white border-t border-steel" data-testid="raisin-all-machines-showcase">
+        <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          ${sectionHeading({
+            eyebrowText: "INDIVIDUAL RAISIN LINE MACHINES",
+            title: "All 16 Raisin Processing Machines in Our Range.",
+            sub: "Click any machine below to inspect its full components, materials of construction, dimensions, motor HP, and customization options."
+          })}
+          <div class="mt-10">${machineGrid}</div>
+        </div>
+      </section>
+
+      <section class="bg-lightblue/40 border-t border-steel" data-testid="raisin-turnkey">
         <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div class="lg:col-span-6 reveal-block">
-            ${eyebrow("TURNKEY SOLUTIONS")}
+            ${eyebrow("TURNKEY SOLUTIONS · INDIA & MAHARASHTRA")}
             <h2 class="mt-4 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-navy leading-tight">Complete Raisin Processing Solutions.</h2>
-            <p class="mt-5 text-sm sm:text-base text-slate-600 leading-relaxed">Beyond individual machines, Vertex Groups delivers complete turnkey raisin processing plants — customized plant layouts, integrated machinery systems, automation and commissioning support. Whether you are setting up a new raisin processing unit or upgrading an existing line, we engineer the plant around your capacity, product mix and available space.</p>
+            <p class="mt-5 text-sm sm:text-base text-slate-600 leading-relaxed">Beyond standalone raisin cleaning, grading, and sorting machines, Vertex Groups engineers complete turnkey raisin processing plants from Karad, Maharashtra — customized plant layouts, single-source machinery supply, automation, and commissioning support across India.</p>
             <ul class="mt-7 space-y-3.5" data-testid="raisin-turnkey-list">
               ${[
-                "Customized plant layouts engineered to your site and capacity",
-                "Complete integrated machinery systems — single-source supply",
-                "Color Sortex integration with feeding and reject recycling loops",
-                "Central VFD-based control panels with three-drive automation",
-                "Installation, integration and commissioning support"
+                "Capacity range from 0.5 TPH to 2.5 TPH (20–40 HP configurable total plant power)",
+                "Standard line utility control panel: 21.5 HP with 3 nos. VFD three-drive automation",
+                "SS 304 food-contact sections, round-hole perforated sieves (Ø 8 mm / Ø 6 mm) & PU belts",
+                "Color Sortex integration with 15' feeding elevator and C-type reject recycling loop",
+                "In-house laser cutting, CNC bending, assembly, trial runs & commissioning support in Karad"
               ].map((item) => `
                 <li class="flex gap-3 items-start">
                   <span class="mt-1 h-2 w-2 bg-royal shrink-0"></span>
@@ -1570,20 +1667,25 @@
                 </li>
               `).join("")}
             </ul>
-            <a href="${esc(routeHref("/contact?type=quote&interest=Raisin%20Processing%20Plant"))}" data-testid="raisin-turnkey-quote-btn" class="mt-8 inline-flex items-center gap-2 bg-navy text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-7 py-4 border border-navy hover:bg-royal hover:border-royal transition-colors">
-              Plan Your Plant With Us ${I.svg("arrow-right", 14)}
-            </a>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="${esc(routeHref("/contact?type=quote&interest=Raisin%20Processing%20Plant"))}" data-testid="raisin-turnkey-quote-btn" class="inline-flex items-center gap-2 bg-navy text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-7 py-4 border border-navy hover:bg-royal hover:border-royal transition-colors">
+                Plan Your Plant With Us ${I.svg("arrow-right", 14)}
+              </a>
+              <a href="${esc(waRaisinHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-[#128C4A] text-white font-mono text-[11px] uppercase tracking-[0.14em] font-semibold px-7 py-4 hover:bg-[#0d7a3f] transition-colors">
+                ${I.svg("message-circle", 14)} WhatsApp Team
+              </a>
+            </div>
           </div>
           <div class="lg:col-span-6 space-y-6">
-            ${D.brochures.slice(0, 2).map((b, idx) => `
-              <div class="border border-steel bg-white reveal-block" style="--reveal-delay: ${(0.12 + 0.06 * idx).toFixed(2)}s" data-testid="raisin-brochure-reference-${idx}">
+            ${D.brochures.slice(0, 4).map((b, idx) => `
+              <div class="border border-steel bg-white reveal-block" style="--reveal-delay: ${(0.08 + 0.05 * idx).toFixed(2)}s" data-testid="raisin-brochure-reference-${idx}">
                 <div class="border-b border-steel bg-navy px-5 py-3.5 flex items-center justify-between">
                   <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-white font-semibold">${esc(b.title)}</span>
                 </div>
                 <button type="button" data-brochure-idx="${idx}" class="block w-full p-3 bg-lightblue/40 hover:bg-lightblue/70 transition-colors cursor-zoom-in raisin-brochure-btn" data-testid="raisin-brochure-link-${idx}">
-                  <img src="${esc(b.url)}" alt="${esc(b.caption)}" loading="lazy" decoding="async" class="w-full border border-steel" />
+                  <img src="${esc(b.url)}" alt="${esc(b.title)} — ${esc(b.caption)}" width="1400" height="933" loading="lazy" decoding="async" class="w-full border border-steel" />
                 </button>
-                <p class="px-5 py-4 text-xs text-slate-600 leading-relaxed border-t border-steel">${esc(b.caption)}. Click to view the full-resolution reference.</p>
+                <p class="px-5 py-4 text-xs text-slate-600 leading-relaxed border-t border-steel">${esc(b.caption)}. Click to enlarge.</p>
               </div>
             `).join("")}
           </div>
@@ -1595,21 +1697,21 @@
           ${sectionHeading({
             light: true,
             eyebrowText: "SPECIFICATIONS",
-            title: "Line Machinery — Key Specifications.",
-            sub: "Published specifications from the Vertex Groups raisin machinery panels. Plant-level capacities and layouts are customized per project."
+            title: "Line Machinery — Verified Specifications.",
+            sub: "Published machine specifications from the Vertex Groups machinery catalogue. Plant-level throughput (0.5–2.5 TPH) and floor layouts are tailored to your project."
           })}
           <div class="mt-10 overflow-x-auto border border-white/10 reveal-block" style="--reveal-delay: 0.1s">
             <table class="w-full min-w-[760px] text-left" data-testid="raisin-specs-table">
               <thead>
                 <tr class="bg-white/[0.05] border-b border-white/10">
-                  ${["Machine", "Material", "Motor / Power", "Size"].map((h) => `<th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6FA8DC] font-semibold">${esc(h)}</th>`).join("")}
+                  ${["Machine", "Material", "Motor / Power", "Dimensions / Notes"].map((h) => `<th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6FA8DC] font-semibold">${esc(h)}</th>`).join("")}
                 </tr>
               </thead>
               <tbody>
                 ${machines.filter((m) => (m.specs || []).length > 0).map((m) => {
                   const mat = getSpecVal(m, "material");
                   const motor = getSpecVal(m, "motor") !== "—" ? getSpecVal(m, "motor") : getSpecVal(m, "total power");
-                  const size = getSpecVal(m, "size") !== "—" ? getSpecVal(m, "size") : (getSpecVal(m, "vibrator size") !== "—" ? getSpecVal(m, "vibrator size") : getSpecVal(m, "elevator size"));
+                  const size = getSpecVal(m, "size") !== "—" ? getSpecVal(m, "size") : (getSpecVal(m, "vibrator size") !== "—" ? getSpecVal(m, "vibrator size") : (getSpecVal(m, "elevator size") !== "—" ? getSpecVal(m, "elevator size") : getSpecVal(m, "operation")));
                   return `<tr class="border-b border-white/5 hover:bg-white/[0.03] transition-colors" data-testid="spec-row-${esc(m.slug)}">
                     <td class="px-5 py-4"><a href="${esc(routeHref(productRoute(m)))}" class="font-display font-bold text-sm text-white hover:text-[#6FA8DC] transition-colors">${esc(m.name)}</a></td>
                     <td class="px-5 py-4 font-mono text-xs text-silver">${esc(mat)}</td>
@@ -1620,7 +1722,17 @@
               </tbody>
             </table>
           </div>
-          <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-silver/60" data-testid="raisin-specs-note">Specifications editable via the admin dashboard &middot; Additional machine data available on request</p>
+          <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-silver/70 mr-2">Related Machinery &amp; Fabrication:</span>
+            ${[
+              ["Food Processing Machinery", "/food-processing-solutions"],
+              ["SS 304 Industrial Storage Tanks", "/products/ss-storage-tanks"],
+              ["Industrial Food Conveyors", "/products/industrial-food-conveyors"],
+              ["Stainless Steel Fabrication", "/services/stainless-steel-fabrication"],
+              ["Fiber Laser Cutting Karad", "/services/fiber-laser-cutting"],
+              ["Full Product Catalogue", "/products"]
+            ].map(([lbl, path]) => `<a href="${esc(routeHref(path))}" class="px-3.5 py-2 border border-white/15 bg-white/[0.04] font-mono text-[10px] uppercase tracking-[0.14em] text-silver hover:border-[#6FA8DC] hover:text-white transition-colors">${esc(lbl)}</a>`).join("")}
+          </div>
         </div>
       </section>
       ${ctaSection()}
